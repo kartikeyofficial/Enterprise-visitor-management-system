@@ -133,7 +133,8 @@ export interface AuditLog {
 export interface DigiLockerInitResponse {
   txnId: string;
   maskedAadhaar: string;
+  maskedPhone?: string;
   status: string;
   message: string;
-  demoOtp: string;
+  demoOtp?: string;
 }

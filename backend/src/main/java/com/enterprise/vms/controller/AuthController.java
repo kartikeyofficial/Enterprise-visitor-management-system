@@ -54,6 +54,15 @@ public class AuthController {
         return ResponseEntity.ok(ApiResponse.ok("DigiLocker Aadhaar KYC initiated", result));
     }
 
+    @PostMapping("/digilocker/send-otp")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> sendAadhaarOtp(@RequestBody Map<String, String> req) {
+        String email = req.get("email");
+        String txnId = req.get("txnId");
+        String pin = req.get("securityPin");
+        Map<String, Object> result = digiLockerService.verifyPinAndSendAadhaarOtp(email, txnId, pin);
+        return ResponseEntity.ok(ApiResponse.ok("UIDAI Aadhaar OTP dispatched to registered mobile number", result));
+    }
+
     @PostMapping("/digilocker/verify")
     public ResponseEntity<ApiResponse<DigiLockerVerification>> verifyDigiLocker(@Valid @RequestBody DigiLockerVerifyRequest req) {
         DigiLockerVerification verification = digiLockerService.verifyConsentAndAadhaar(

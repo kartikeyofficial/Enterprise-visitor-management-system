@@ -64,6 +64,14 @@ export class AuthService {
     });
   }
 
+  sendDigiLockerOtp(email: string, txnId: string, securityPin: string): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/digilocker/send-otp`, {
+      email,
+      txnId,
+      securityPin
+    });
+  }
+
   verifyDigiLocker(email: string, txnId: string, securityPin: string, aadhaarOtp: string): Observable<ApiResponse<any>> {
     return this.http.post<ApiResponse<any>>(`${this.apiUrl}/digilocker/verify`, {
       email,

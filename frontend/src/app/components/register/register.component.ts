@@ -274,8 +274,10 @@ import { HostDto, VisitorPassDto } from '../../models/models';
             </button>
           </div>
 
-          <!-- Phase B: DigiLocker PIN & Aadhaar OTP Consent Drawer -->
-          <div *ngIf="digiLockerSession" class="digilocker-consent-panel fade-in">
+          <!-- Phase B: DigiLocker PIN & Aadhaar OTP Staged Verification -->
+
+          <!-- Phase B1: DigiLocker Security PIN Entry -->
+          <div *ngIf="digiLockerSession && !otpDispatched" class="digilocker-consent-panel fade-in">
             <div class="dl-session-banner">
               <div class="dl-icon"><i class="ri-shield-keyhole-line"></i></div>
               <div class="dl-info">
@@ -284,46 +286,94 @@ import { HostDto, VisitorPassDto } from '../../models/models';
               </div>
             </div>
 
-            <div class="form-grid">
-              <div class="form-group">
-                <label class="form-label" for="dl-pin">6-Digit DigiLocker Security PIN *</label>
+            <div class="dl-step-heading">
+              <span class="step-badge"><i class="ri-lock-password-line"></i> Step 1: DigiLocker Account PIN</span>
+              <p class="text-secondary">Enter your 6-digit DigiLocker security PIN. After authentication, UIDAI will dispatch a one-time password (OTP) directly to your Aadhaar-registered mobile number.</p>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="dl-pin">6-Digit DigiLocker Security PIN *</label>
+              <div class="input-with-icon">
+                <i class="ri-key-line input-icon"></i>
                 <input
                   id="dl-pin"
                   type="password"
                   maxlength="6"
                   [(ngModel)]="digiLockerPin"
-                  placeholder="PIN (e.g. 123456)"
+                  placeholder="Enter 6-digit Security PIN"
                   class="form-input"
+                  [disabled]="loading"
                 />
               </div>
+              <small class="helper-text">Enter your confidential 6-digit PIN to authenticate your DigiLocker identity.</small>
+            </div>
 
-              <div class="form-group">
-                <label class="form-label" for="dl-otp">UIDAI Aadhaar OTP *</label>
+            <div class="action-buttons">
+              <button
+                class="btn btn-primary btn-block"
+                [disabled]="loading || !digiLockerPin || digiLockerPin.length < 4"
+                (click)="submitDigiLockerPin()"
+              >
+                <i *ngIf="loading" class="ri-loader-4-line ri-spin"></i>
+                <i *ngIf="!loading" class="ri-shield-check-line"></i>
+                <span>{{ loading ? 'Authenticating PIN...' : 'Verify PIN & Request Aadhaar OTP' }}</span>
+              </button>
+              <button class="btn btn-secondary" [disabled]="loading" (click)="resetDigiLocker()">Change Aadhaar</button>
+            </div>
+          </div>
+
+          <!-- Phase B2: UIDAI Aadhaar OTP on Registered Mobile Number -->
+          <div *ngIf="digiLockerSession && otpDispatched" class="digilocker-consent-panel fade-in">
+            <div class="dl-session-banner">
+              <div class="dl-icon"><i class="ri-shield-keyhole-line"></i></div>
+              <div class="dl-info">
+                <strong>DigiLocker Session: {{ digiLockerSession.txnId }}</strong>
+                <p>Verifying Aadhaar: <strong>{{ digiLockerSession.maskedAadhaar }}</strong></p>
+              </div>
+            </div>
+
+            <div class="otp-dispatched-card">
+              <div class="otp-disp-icon"><i class="ri-smartphone-line"></i></div>
+              <div class="otp-disp-text">
+                <strong>UIDAI Aadhaar OTP Dispatched!</strong>
+                <p>DigiLocker PIN verified. One-time password has been sent to your Aadhaar-registered mobile number <strong>{{ getMaskedPhone() }}</strong>.</p>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="dl-otp">Enter UIDAI Aadhaar OTP *</label>
+              <div class="input-with-icon">
+                <i class="ri-message-3-line input-icon"></i>
                 <input
                   id="dl-otp"
                   type="text"
                   maxlength="6"
                   [(ngModel)]="digiLockerOtp"
-                  placeholder="6-digit OTP"
-                  class="form-input"
+                  placeholder="Enter 6-digit OTP"
+                  class="form-input text-center font-bold"
+                  style="letter-spacing: 4px; font-size: 18px;"
+                  [disabled]="loading"
                 />
-                <small class="helper-text">
-                  Sandbox OTP: <strong (click)="digiLockerOtp = '246810'" class="otp-pill">246810</strong>
-                </small>
+              </div>
+              <div class="otp-resend-row">
+                <small class="helper-text">Enter the 6-digit OTP received on mobile {{ getMaskedPhone() }}.</small>
+                <button type="button" class="btn-resend-link" [disabled]="loading" (click)="resendAadhaarOtp()">
+                  <i class="ri-refresh-line"></i> Resend OTP to Mobile
+                </button>
               </div>
             </div>
 
             <div class="action-buttons">
               <button
                 class="btn btn-primary btn-block"
-                [disabled]="loading || !digiLockerPin || !digiLockerOtp"
+                [disabled]="loading || !digiLockerOtp || digiLockerOtp.length !== 6"
                 (click)="verifyDigiLockerConsent()"
               >
                 <i *ngIf="loading" class="ri-loader-4-line ri-spin"></i>
                 <i *ngIf="!loading" class="ri-checkbox-circle-fill"></i>
                 <span>{{ loading ? 'Verifying e-KYC...' : 'Authorize & Issue Digital Badge' }}</span>
               </button>
-              <button class="btn btn-secondary" (click)="digiLockerSession = null">Back</button>
+              <button class="btn btn-secondary" [disabled]="loading" (click)="backToPin()">Back to PIN</button>
             </div>
           </div>
         </div>
@@ -697,6 +747,73 @@ import { HostDto, VisitorPassDto } from '../../models/models';
       margin-bottom: 20px;
       color: #0E4968;
     }
+    .dl-step-heading {
+      margin-bottom: 20px;
+    }
+    .dl-step-heading .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--olive-100);
+      color: var(--olive-800);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      margin-bottom: 8px;
+    }
+    .otp-dispatched-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #F0F7ED;
+      border: 1px solid #C5E1B8;
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 22px;
+      color: #244818;
+    }
+    .otp-disp-icon {
+      font-size: 26px;
+      color: #2E7D32;
+    }
+    .otp-disp-text strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 2px;
+      color: #1F3D15;
+    }
+    .otp-disp-text p {
+      margin: 0;
+      font-size: 13px;
+      color: #385E2B;
+    }
+    .otp-resend-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .btn-resend-link {
+      background: none;
+      border: none;
+      color: var(--olive-700);
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0;
+    }
+    .btn-resend-link:hover {
+      color: var(--olive-900);
+      text-decoration: underline;
+    }
+    .btn-resend-link:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
     /* Digital Badge */
     .badge-card-wrapper {
       background: #FFFFFF;
@@ -873,8 +990,9 @@ export class RegisterComponent implements OnInit {
   aadhaarNumber = '';
   digiLockerConsent = true;
   digiLockerSession: any = null;
-  digiLockerPin = '123456';
-  digiLockerOtp = '246810';
+  digiLockerPin = '';
+  digiLockerOtp = '';
+  otpDispatched = false;
 
   // Step 4: Digital Badge
   generatedPass: VisitorPassDto | null = null;
@@ -999,11 +1117,15 @@ export class RegisterComponent implements OnInit {
   initiateDigiLocker() {
     this.loading = true;
     this.statusMessage = '';
+    this.otpDispatched = false;
+    this.digiLockerPin = '';
+    this.digiLockerOtp = '';
     this.authService.initiateDigiLocker(this.email, this.aadhaarNumber).subscribe({
       next: res => {
         this.loading = false;
         this.isError = false;
         this.digiLockerSession = res.data;
+        this.statusMessage = res.message || 'DigiLocker session established. Please enter your Security PIN.';
       },
       error: err => {
         this.loading = false;
@@ -1011,6 +1133,52 @@ export class RegisterComponent implements OnInit {
         this.statusMessage = err.error?.message || 'DigiLocker initiation failed';
       }
     });
+  }
+
+  submitDigiLockerPin() {
+    if (!this.digiLockerSession || !this.digiLockerPin) return;
+    this.loading = true;
+    this.statusMessage = '';
+    this.authService.sendDigiLockerOtp(this.email, this.digiLockerSession.txnId, this.digiLockerPin).subscribe({
+      next: res => {
+        this.loading = false;
+        this.isError = false;
+        this.otpDispatched = true;
+        this.statusMessage = res.message || 'UIDAI Aadhaar OTP dispatched to registered mobile number.';
+      },
+      error: err => {
+        this.loading = false;
+        this.isError = true;
+        this.statusMessage = err.error?.message || 'DigiLocker PIN verification failed';
+      }
+    });
+  }
+
+  resendAadhaarOtp() {
+    this.submitDigiLockerPin();
+  }
+
+  backToPin() {
+    this.otpDispatched = false;
+    this.digiLockerOtp = '';
+  }
+
+  resetDigiLocker() {
+    this.digiLockerSession = null;
+    this.otpDispatched = false;
+    this.digiLockerPin = '';
+    this.digiLockerOtp = '';
+  }
+
+  getMaskedPhone(): string {
+    if (this.digiLockerSession?.maskedPhone) {
+      return this.digiLockerSession.maskedPhone;
+    }
+    const clean = (this.phone || '').replace(/[^0-9]/g, '');
+    if (clean.length >= 4) {
+      return '+91 ******' + clean.slice(-4);
+    }
+    return '+91 ******3210';
   }
 
   verifyDigiLockerConsent() {

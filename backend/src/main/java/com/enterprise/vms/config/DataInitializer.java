@@ -21,10 +21,10 @@ public class DataInitializer implements CommandLineRunner {
     private final HostProfileRepository hostProfileRepository;
     private final PasswordEncoder passwordEncoder;
 
-    @Value("${app.admin.email:rajputkartikey10@gmail.com}")
+    @Value("${app.admin.email}")
     private String adminEmail;
 
-    @Value("${app.admin.default-password:Admin@12345}")
+    @Value("${app.admin.default-password}")
     private String adminPassword;
 
     public DataInitializer(UserRepository userRepository,
