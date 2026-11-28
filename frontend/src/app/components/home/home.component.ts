@@ -48,8 +48,8 @@ import { AuthService } from '../../services/auth.service';
 
             <div class="feature-card card-modern">
               <div class="f-icon green"><i class="ri-fingerprint-line"></i></div>
-              <h3>DigiLocker Aadhaar e-KYC</h3>
-              <p>Government ID verification via DigiLocker consent, PIN validation, and masked Aadhaar storage.</p>
+              <h3>Verify with DigiLocker</h3>
+              <p>Dedicated DigiLocker Partner KYC integration via OAuth 2.0 consent, Partner API Key, and masked Aadhaar verification.</p>
             </div>
 
             <div class="feature-card card-modern">

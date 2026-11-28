@@ -138,3 +138,30 @@ export interface DigiLockerInitResponse {
   message: string;
   demoOtp?: string;
 }
+
+export interface DigiLockerPartnerStatus {
+  partnerMode: 'sandbox' | 'live';
+  clientId: string;
+  apiKeyConfigured: boolean;
+  maskedApiKey: string;
+  scope: string;
+}
+
+export interface DigiLockerPartnerSessionResponse {
+  sessionId: string;
+  state: string;
+  authorizationUrl: string;
+  partnerMode: 'sandbox' | 'live';
+  clientId: string;
+  maskedApiKey: string;
+  scope: string;
+  redirectUri: string;
+}
+
+export interface DigiLockerPartnerCallbackResponse {
+  status: string;
+  email: string;
+  passCode?: string;
+  pass?: VisitorPassDto;
+  verification?: any;
+}

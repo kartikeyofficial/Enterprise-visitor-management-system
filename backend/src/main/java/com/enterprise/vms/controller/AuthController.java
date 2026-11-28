@@ -1,7 +1,6 @@
 package com.enterprise.vms.controller;
 
 import com.enterprise.vms.dto.*;
-import com.enterprise.vms.model.DigiLockerVerification;
 import com.enterprise.vms.model.User;
 import com.enterprise.vms.repository.UserRepository;
 import com.enterprise.vms.service.AuthService;
@@ -48,26 +47,39 @@ public class AuthController {
         return ResponseEntity.ok(ApiResponse.ok("Profile updated and visitor pass generated with QR code", pass));
     }
 
-    @PostMapping("/digilocker/initiate")
-    public ResponseEntity<ApiResponse<Map<String, Object>>> initiateDigiLocker(@Valid @RequestBody DigiLockerInitiateRequest req) {
-        Map<String, Object> result = digiLockerService.initiateVerification(req.getEmail(), req.getAadhaarNumber());
-        return ResponseEntity.ok(ApiResponse.ok("DigiLocker Aadhaar KYC initiated", result));
+    @GetMapping("/digilocker/partner/status")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getDigiLockerPartnerStatus() {
+        return ResponseEntity.ok(ApiResponse.ok("DigiLocker Partner integration status", digiLockerService.getPartnerStatus()));
     }
 
-    @PostMapping("/digilocker/send-otp")
-    public ResponseEntity<ApiResponse<Map<String, Object>>> sendAadhaarOtp(@RequestBody Map<String, String> req) {
-        String email = req.get("email");
-        String txnId = req.get("txnId");
-        String pin = req.get("securityPin");
-        Map<String, Object> result = digiLockerService.verifyPinAndSendAadhaarOtp(email, txnId, pin);
-        return ResponseEntity.ok(ApiResponse.ok("UIDAI Aadhaar OTP dispatched to registered mobile number", result));
+    @PostMapping("/digilocker/partner/session")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> createDigiLockerPartnerSession(
+            @Valid @RequestBody DigiLockerPartnerSessionRequest req) {
+        Map<String, Object> session = digiLockerService.createPartnerSession(
+                req.getEmail(), req.getPassCode(), req.getRedirectUri());
+        return ResponseEntity.ok(ApiResponse.ok("DigiLocker Partner OAuth2 KYC session initialized", session));
     }
 
-    @PostMapping("/digilocker/verify")
-    public ResponseEntity<ApiResponse<DigiLockerVerification>> verifyDigiLocker(@Valid @RequestBody DigiLockerVerifyRequest req) {
-        DigiLockerVerification verification = digiLockerService.verifyConsentAndAadhaar(
-                req.getEmail(), req.getTxnId(), req.getSecurityPin(), req.getAadhaarOtp());
-        return ResponseEntity.ok(ApiResponse.ok("Aadhaar successfully verified via DigiLocker", verification));
+    @PostMapping("/digilocker/partner/platform/authorize")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> authorizeDigiLockerSandboxPlatform(
+            @RequestBody Map<String, Object> req) {
+        String state = req.get("state") != null ? String.valueOf(req.get("state")) : null;
+        String sessionId = req.get("sessionId") != null ? String.valueOf(req.get("sessionId")) : null;
+        boolean consentGranted = Boolean.TRUE.equals(req.get("consentGranted"));
+        String aadhaarLast4 = req.get("aadhaarLast4") != null ? String.valueOf(req.get("aadhaarLast4")) : null;
+        String fullName = req.get("fullName") != null ? String.valueOf(req.get("fullName")) : null;
+
+        Map<String, Object> result = digiLockerService.authorizeSandboxPlatform(
+                state, sessionId, consentGranted, aadhaarLast4, fullName);
+        return ResponseEntity.ok(ApiResponse.ok("DigiLocker platform authorization processed", result));
+    }
+
+    @PostMapping("/digilocker/partner/callback")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> handleDigiLockerPartnerCallback(
+            @Valid @RequestBody DigiLockerPartnerCallbackRequest req) {
+        Map<String, Object> result = digiLockerService.completePartnerCallback(
+                req.getCode(), req.getState(), req.getError(), req.getErrorDescription());
+        return ResponseEntity.ok(ApiResponse.ok("Aadhaar verified successfully via DigiLocker Partner KYC", result));
     }
 
     @PostMapping("/login")

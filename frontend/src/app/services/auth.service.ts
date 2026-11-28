@@ -1,7 +1,14 @@
 import { Injectable, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
-import { ApiResponse, AuthResponse, DigiLockerInitResponse, VisitorPassDto } from '../models/models';
+import {
+  ApiResponse,
+  AuthResponse,
+  DigiLockerPartnerCallbackResponse,
+  DigiLockerPartnerSessionResponse,
+  DigiLockerPartnerStatus,
+  VisitorPassDto
+} from '../models/models';
 
 @Injectable({
   providedIn: 'root'
@@ -57,38 +64,59 @@ export class AuthService {
     return this.http.post<ApiResponse<VisitorPassDto>>(`${this.apiUrl}/complete-profile`, data);
   }
 
-  initiateDigiLocker(email: string, aadhaarNumber: string): Observable<ApiResponse<DigiLockerInitResponse>> {
-    return this.http.post<ApiResponse<DigiLockerInitResponse>>(`${this.apiUrl}/digilocker/initiate`, {
+  getDigiLockerPartnerStatus(): Observable<ApiResponse<DigiLockerPartnerStatus>> {
+    return this.http.get<ApiResponse<DigiLockerPartnerStatus>>(`${this.apiUrl}/digilocker/partner/status`);
+  }
+
+  createDigiLockerPartnerSession(
+    email: string,
+    passCode?: string,
+    redirectUri?: string
+  ): Observable<ApiResponse<DigiLockerPartnerSessionResponse>> {
+    return this.http.post<ApiResponse<DigiLockerPartnerSessionResponse>>(`${this.apiUrl}/digilocker/partner/session`, {
       email,
-      aadhaarNumber
+      passCode,
+      redirectUri
     });
   }
 
-  sendDigiLockerOtp(email: string, txnId: string, securityPin: string): Observable<ApiResponse<any>> {
-    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/digilocker/send-otp`, {
-      email,
-      txnId,
-      securityPin
-    });
+  authorizeDigiLockerSandboxPlatform(payload: {
+    state: string;
+    sessionId?: string;
+    consentGranted: boolean;
+    aadhaarLast4?: string;
+    fullName?: string;
+  }): Observable<ApiResponse<{ redirectUrl: string }>> {
+    return this.http.post<ApiResponse<{ redirectUrl: string }>>(
+      `${this.apiUrl}/digilocker/partner/platform/authorize`,
+      payload
+    );
   }
 
-  verifyDigiLocker(email: string, txnId: string, securityPin: string, aadhaarOtp: string): Observable<ApiResponse<any>> {
-    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/digilocker/verify`, {
-      email,
-      txnId,
-      securityPin,
-      aadhaarOtp
-    }).pipe(
+  completeDigiLockerPartnerCallback(payload: {
+    state: string;
+    code?: string;
+    error?: string;
+    errorDescription?: string;
+  }): Observable<ApiResponse<DigiLockerPartnerCallbackResponse>> {
+    return this.http.post<ApiResponse<DigiLockerPartnerCallbackResponse>>(
+      `${this.apiUrl}/digilocker/partner/callback`,
+      payload
+    ).pipe(
       tap(res => {
         if (res.success) {
-          const current = this.currentUserSignal();
-          if (current) {
-            const updated = { ...current, aadhaarVerified: true };
-            this.setSession(updated);
-          }
+          this.markAadhaarVerifiedInSession();
         }
       })
     );
+  }
+
+  markAadhaarVerifiedInSession() {
+    const current = this.currentUserSignal();
+    if (current) {
+      const updated = { ...current, aadhaarVerified: true };
+      this.setSession(updated);
+    }
   }
 
   login(email: string, password: string): Observable<ApiResponse<AuthResponse>> {

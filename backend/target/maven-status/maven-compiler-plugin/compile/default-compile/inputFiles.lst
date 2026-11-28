@@ -13,8 +13,8 @@
 /home/kartikey/projects/Enterprise-visiter-management-system/backend/src/main/java/com/enterprise/vms/dto/AuthResponse.java
 /home/kartikey/projects/Enterprise-visiter-management-system/backend/src/main/java/com/enterprise/vms/dto/CompleteProfileRequest.java
 /home/kartikey/projects/Enterprise-visiter-management-system/backend/src/main/java/com/enterprise/vms/dto/DashboardStatsResponse.java
-/home/kartikey/projects/Enterprise-visiter-management-system/backend/src/main/java/com/enterprise/vms/dto/DigiLockerInitiateRequest.java
-/home/kartikey/projects/Enterprise-visiter-management-system/backend/src/main/java/com/enterprise/vms/dto/DigiLockerVerifyRequest.java
+/home/kartikey/projects/Enterprise-visiter-management-system/backend/src/main/java/com/enterprise/vms/dto/DigiLockerPartnerCallbackRequest.java
+/home/kartikey/projects/Enterprise-visiter-management-system/backend/src/main/java/com/enterprise/vms/dto/DigiLockerPartnerSessionRequest.java
 /home/kartikey/projects/Enterprise-visiter-management-system/backend/src/main/java/com/enterprise/vms/dto/HostDto.java
 /home/kartikey/projects/Enterprise-visiter-management-system/backend/src/main/java/com/enterprise/vms/dto/HostRequest.java
 /home/kartikey/projects/Enterprise-visiter-management-system/backend/src/main/java/com/enterprise/vms/dto/LoginRequest.java

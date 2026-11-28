@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import java.net.URI;
 import java.util.Map;
 
 @SpringBootTest
@@ -26,43 +27,71 @@ public class DigiLockerFlowTest {
 
     @BeforeEach
     public void setup() {
-        if (!userRepository.existsByEmail(testEmail)) {
-            User user = new User();
-            user.setEmail(testEmail);
-            user.setFirstName("Raj");
-            user.setLastName("Kumar");
-            user.setPhone("+91 9876543210");
-            user.setRole(Role.ROLE_VISITOR);
-            user.setEmailVerified(true);
-            userRepository.save(user);
-        }
+        User user = userRepository.findByEmail(testEmail).orElseGet(() -> {
+            User u = new User();
+            u.setEmail(testEmail);
+            u.setFirstName("Raj");
+            u.setLastName("Kumar");
+            u.setPhone("+91 9876543210");
+            u.setRole(Role.ROLE_VISITOR);
+            u.setEmailVerified(true);
+            return u;
+        });
+        user.setEmailVerified(true);
+        user.setAadhaarVerified(false);
+        userRepository.save(user);
     }
 
     @Test
-    public void testTwoPhaseDigiLockerFlow() {
-        // Phase 1: Initiate with 12-digit Aadhaar
-        Map<String, Object> initResult = digiLockerService.initiateVerification(testEmail, "543298761234");
-        Assertions.assertEquals("ENTER_PIN", initResult.get("status"));
-        Assertions.assertFalse(initResult.containsKey("demoOtp"), "demoOtp must NOT be exposed");
-        Assertions.assertNotNull(initResult.get("txnId"));
-        Assertions.assertEquals("XXXX-XXXX-1234", initResult.get("maskedAadhaar"));
-        Assertions.assertTrue(initResult.get("maskedPhone").toString().contains("3210"));
+    public void testPartnerOAuth2DigiLockerFlow() {
+        // 1. Verify Partner configuration status
+        Map<String, Object> status = digiLockerService.getPartnerStatus();
+        Assertions.assertEquals("sandbox", status.get("partnerMode"));
+        Assertions.assertEquals(true, status.get("apiKeyConfigured"));
+        Assertions.assertFalse(status.get("maskedApiKey").toString().isBlank());
 
-        String txnId = (String) initResult.get("txnId");
+        // 2. Create DigiLocker Partner KYC OAuth2 session after visitor details
+        Map<String, Object> sessionResult = digiLockerService.createPartnerSession(
+                testEmail, "VMS-20261128-DEMO01", "http://localhost:4200/digilocker/callback");
 
-        // Phase 2: Enter DigiLocker Security PIN -> Triggers OTP to Aadhaar-registered mobile
-        Map<String, Object> pinResult = digiLockerService.verifyPinAndSendAadhaarOtp(testEmail, txnId, "123456");
-        Assertions.assertEquals("OTP_SENT", pinResult.get("status"));
-        Assertions.assertFalse(pinResult.containsKey("otp"), "OTP must not be returned in API response");
-        Assertions.assertTrue(pinResult.get("message").toString().contains("dispatched"));
+        Assertions.assertNotNull(sessionResult.get("sessionId"));
+        Assertions.assertNotNull(sessionResult.get("state"));
+        String authUrl = sessionResult.get("authorizationUrl").toString();
+        Assertions.assertTrue(authUrl.contains("/digilocker/platform"));
+        Assertions.assertTrue(authUrl.contains("code_challenge="));
+        Assertions.assertTrue(authUrl.contains("response_type=code"));
 
-        // Phase 3: Final verification with OTP
-        DigiLockerVerification verification = digiLockerService.verifyConsentAndAadhaar(testEmail, txnId, "123456", "246810");
+        String state = sessionResult.get("state").toString();
+        String sessionId = sessionResult.get("sessionId").toString();
+
+        // 3. Dedicated DigiLocker platform authorizes consent and redirects with auth code
+        Map<String, Object> platformResp = digiLockerService.authorizeSandboxPlatform(
+                state, sessionId, true, "8899", "Raj Kumar");
+        String redirectUrl = platformResp.get("redirectUrl").toString();
+        Assertions.assertTrue(redirectUrl.contains("code=DL_AUTH_"));
+        Assertions.assertTrue(redirectUrl.contains("state=" + state));
+
+        // Extract code from redirectUrl query
+        String query = URI.create(redirectUrl).getQuery();
+        String authCode = null;
+        for (String param : query.split("&")) {
+            String[] kv = param.split("=", 2);
+            if ("code".equals(kv[0])) {
+                authCode = kv[1];
+                break;
+            }
+        }
+        Assertions.assertNotNull(authCode);
+
+        // 4. Complete OAuth2 callback & fetch e-KYC
+        Map<String, Object> callbackResp = digiLockerService.completePartnerCallback(authCode, state, null, null);
+        Assertions.assertEquals("VERIFIED", callbackResp.get("status"));
+
+        DigiLockerVerification verification = (DigiLockerVerification) callbackResp.get("verification");
         Assertions.assertNotNull(verification);
         Assertions.assertEquals("VERIFIED", verification.getStatus());
-        Assertions.assertEquals("XXXX-XXXX-1234", verification.getAadhaarMasked());
+        Assertions.assertEquals("XXXX-XXXX-8899", verification.getAadhaarMasked());
 
-        // Verify User updated
         User user = userRepository.findByEmail(testEmail).orElseThrow();
         Assertions.assertTrue(user.isAadhaarVerified());
     }
