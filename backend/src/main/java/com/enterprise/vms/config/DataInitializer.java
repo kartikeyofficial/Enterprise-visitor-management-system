@@ -1,9 +1,7 @@
 package com.enterprise.vms.config;
 
-import com.enterprise.vms.model.HostProfile;
 import com.enterprise.vms.model.Role;
 import com.enterprise.vms.model.User;
-import com.enterprise.vms.repository.HostProfileRepository;
 import com.enterprise.vms.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,88 +10,78 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.util.Optional;
+
 @Component
 public class DataInitializer implements CommandLineRunner {
 
     private static final Logger logger = LoggerFactory.getLogger(DataInitializer.class);
 
     private final UserRepository userRepository;
-    private final HostProfileRepository hostProfileRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Value("${app.admin.email}")
     private String adminEmail;
 
-    @Value("${app.admin.default-password}")
+    @Value("${app.admin.default-password:}")
     private String adminPassword;
 
+    @Value("${app.admin.first-name:System}")
+    private String adminFirstName;
+
+    @Value("${app.admin.last-name:Administrator}")
+    private String adminLastName;
+
+    @Value("${app.admin.phone:}")
+    private String adminPhone;
+
+    @Value("${app.admin.company:Enterprise Headquarters}")
+    private String adminCompany;
+
     public DataInitializer(UserRepository userRepository,
-                           HostProfileRepository hostProfileRepository,
                            PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
-        this.hostProfileRepository = hostProfileRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
     @Override
     public void run(String... args) {
-        seedAdminUser();
-        seedSampleHosts();
+        seedOrSyncAdminUser();
     }
 
-    private void seedAdminUser() {
-        if (!userRepository.existsByEmail(adminEmail)) {
+    public void seedOrSyncAdminUser() {
+        if (adminEmail == null || adminEmail.isBlank()) {
+            logger.warn("Admin email is not configured; skipping default admin initialization.");
+            return;
+        }
+
+        String cleanEmail = adminEmail.trim().toLowerCase();
+        Optional<User> existingOpt = userRepository.findByEmail(cleanEmail);
+
+        if (existingOpt.isEmpty()) {
             User admin = new User();
-            admin.setEmail(adminEmail);
-            admin.setPassword(passwordEncoder.encode(adminPassword));
-            admin.setFirstName("Kartikey");
-            admin.setLastName("Rajput");
-            admin.setPhone("+91 9876543210");
-            admin.setCompany("Enterprise Headquarters");
+            admin.setEmail(cleanEmail);
+            if (adminPassword != null && !adminPassword.isBlank()) {
+                admin.setPassword(passwordEncoder.encode(adminPassword));
+            }
+            admin.setFirstName(adminFirstName);
+            admin.setLastName(adminLastName);
+            admin.setPhone(adminPhone);
+            admin.setCompany(adminCompany);
             admin.setRole(Role.ROLE_ADMIN);
             admin.setEmailVerified(true);
             admin.setAadhaarVerified(true);
 
             userRepository.save(admin);
-            logger.info("==========================================================");
-            logger.info("ADMIN SEEDED SUCCESSFULLY: {}", adminEmail);
-            logger.info("DEFAULT ADMIN PASSWORD: {}", adminPassword);
-            logger.info("==========================================================");
-        }
-    }
-
-    private void seedSampleHosts() {
-        createHostIfMissing("vikram.sarabhai@enterprise.com", "Dr. Vikram", "Sarabhai",
-                "Engineering & R&D", "Chief Technology Officer", "EMP-101", "Tower A - 402");
-
-        createHostIfMissing("priya.sharma@enterprise.com", "Priya", "Sharma",
-                "People Operations", "Director of Human Resources", "EMP-102", "Tower B - 201");
-
-        createHostIfMissing("anand.patel@enterprise.com", "Anand", "Patel",
-                "Infrastructure & Security", "VP of Operations", "EMP-103", "Main Block - 105");
-
-        createHostIfMissing("meera.iyer@enterprise.com", "Meera", "Iyer",
-                "Product & Experience", "Head of Digital Experience", "EMP-104", "Creative Studio - 310");
-    }
-
-    private void createHostIfMissing(String email, String first, String last,
-                                     String department, String designation, String empCode, String cabin) {
-        if (!userRepository.existsByEmail(email)) {
-            User hostUser = new User();
-            hostUser.setEmail(email);
-            hostUser.setPassword(passwordEncoder.encode("Host@12345"));
-            hostUser.setFirstName(first);
-            hostUser.setLastName(last);
-            hostUser.setPhone("+91 9811122233");
-            hostUser.setCompany("Enterprise HQ");
-            hostUser.setRole(Role.ROLE_HOST);
-            hostUser.setEmailVerified(true);
-            hostUser.setAadhaarVerified(true);
-            userRepository.save(hostUser);
-
-            HostProfile profile = new HostProfile(hostUser, department, designation, empCode, cabin);
-            hostProfileRepository.save(profile);
-            logger.info("Host seeded: {} ({})", hostUser.getFullName(), department);
+            logger.info("Initial administrator account seeded from configuration.");
+        } else if (adminPassword != null && !adminPassword.isBlank()) {
+            User existing = existingOpt.get();
+            if (existing.getRole() == Role.ROLE_ADMIN
+                    && (existing.getPassword() == null || !passwordEncoder.matches(adminPassword, existing.getPassword()))) {
+                existing.setPassword(passwordEncoder.encode(adminPassword));
+                userRepository.save(existing);
+                logger.info("Administrator login password updated from configuration.");
+            }
         }
     }
 }

@@ -18,9 +18,8 @@ public class HostManagementTest {
 
     @Test
     public void testHostCrudLifecycle() {
-        // 1. Initial hosts seeded
+        // 1. Capture initial host count
         List<HostDto> initialHosts = hostManagementService.getAllHosts();
-        Assertions.assertFalse(initialHosts.isEmpty(), "Initial hosts should not be empty");
         int countBefore = initialHosts.size();
 
         // 2. Create new host

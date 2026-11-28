@@ -36,9 +36,9 @@ declare var Html5Qrcode: any;
               <span class="user-role-lbl">Terminal Operator</span>
               <span class="user-email-val">{{ authService.currentUserSignal()?.email || 'Not Authenticated' }}</span>
             </div>
-            <button *ngIf="!authService.isAdmin()" class="btn btn-primary btn-sm" (click)="quickLoginAdmin()">
-              <i class="ri-login-box-line"></i> Login as rajputkartikey10&#64;gmail.com
-            </button>
+            <a *ngIf="!authService.isAdmin()" routerLink="/login" class="btn btn-primary btn-sm">
+              <i class="ri-login-box-line"></i> Admin Sign In
+            </a>
           </div>
         </div>
 
@@ -459,19 +459,19 @@ declare var Html5Qrcode: any;
               <div class="form-grid-modal">
                 <div class="form-group">
                   <label class="form-label">First Name *</label>
-                  <input type="text" [(ngModel)]="hostForm.firstName" class="form-input" placeholder="e.g. Vikram" />
+                  <input type="text" [(ngModel)]="hostForm.firstName" class="form-input" placeholder="First Name" />
                 </div>
                 <div class="form-group">
                   <label class="form-label">Last Name</label>
-                  <input type="text" [(ngModel)]="hostForm.lastName" class="form-input" placeholder="e.g. Sarabhai" />
+                  <input type="text" [(ngModel)]="hostForm.lastName" class="form-input" placeholder="Last Name" />
                 </div>
                 <div class="form-group">
                   <label class="form-label">Official Email *</label>
-                  <input type="email" [(ngModel)]="hostForm.email" class="form-input" placeholder="e.g. vikram.sarabhai@enterprise.com" />
+                  <input type="email" [(ngModel)]="hostForm.email" class="form-input" placeholder="name&#64;enterprise.com" />
                 </div>
                 <div class="form-group">
                   <label class="form-label">Phone Number</label>
-                  <input type="text" [(ngModel)]="hostForm.phone" class="form-input" placeholder="e.g. +91 9811122233" />
+                  <input type="text" [(ngModel)]="hostForm.phone" class="form-input" placeholder="+91 0000000000" />
                 </div>
                 <div class="form-group">
                   <label class="form-label">Employee Code *</label>
@@ -1110,18 +1110,6 @@ export class AdminComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.stopCameraScan();
-  }
-
-  quickLoginAdmin() {
-    // 1-Click login as specific requested admin email rajputkartikey10@gmail.com
-    this.authService.login('rajputkartikey10@gmail.com', 'Admin@12345').subscribe({
-      next: () => {
-        this.loadStats();
-      },
-      error: (err) => {
-        console.error('Failed to log in as admin:', err);
-      }
-    });
   }
 
   loadStats() {

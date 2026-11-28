@@ -119,6 +119,20 @@ export class AuthService {
     }
   }
 
+  sendAdminLoginOtp(email: string): Observable<ApiResponse<{ email: string; message: string }>> {
+    return this.http.post<ApiResponse<{ email: string; message: string }>>(`${this.apiUrl}/admin/send-otp`, { email });
+  }
+
+  verifyAdminLoginOtp(email: string, otp: string): Observable<ApiResponse<AuthResponse>> {
+    return this.http.post<ApiResponse<AuthResponse>>(`${this.apiUrl}/admin/verify-otp`, { email, otp }).pipe(
+      tap(res => {
+        if (res.success && res.data) {
+          this.setSession(res.data);
+        }
+      })
+    );
+  }
+
   login(email: string, password: string): Observable<ApiResponse<AuthResponse>> {
     return this.http.post<ApiResponse<AuthResponse>>(`${this.apiUrl}/login`, { email, password }).pipe(
       tap(res => {

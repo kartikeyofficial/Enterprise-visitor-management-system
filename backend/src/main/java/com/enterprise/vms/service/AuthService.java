@@ -60,6 +60,10 @@ public class AuthService {
                     return userRepository.save(newUser);
                 });
 
+        if (user.getRole() == Role.ROLE_ADMIN) {
+            throw new IllegalArgumentException("Administrator accounts must sign in through the Admin Login page.");
+        }
+
         // Generate 6-digit cryptographic OTP
         int otpNum = 100000 + secureRandom.nextInt(900000);
         String otpCode = String.valueOf(otpNum);
@@ -151,6 +155,52 @@ public class AuthService {
         auditLogService.log("PASS_CREATED", cleanEmail, "Visitor pass generated with code: " + passCode, null);
 
         return VisitorPassDto.fromEntity(savedPass);
+    }
+
+    @Transactional
+    public Map<String, Object> sendAdminLoginOtp(String email) {
+        String cleanEmail = email.trim().toLowerCase();
+
+        User admin = userRepository.findByEmail(cleanEmail)
+                .filter(u -> u.getRole() == Role.ROLE_ADMIN)
+                .orElseThrow(() -> new IllegalArgumentException("No authorized administrator account found for: " + cleanEmail));
+
+        int otpNum = 100000 + secureRandom.nextInt(900000);
+        String otpCode = String.valueOf(otpNum);
+
+        LocalDateTime expiresAt = LocalDateTime.now().plusMinutes(10);
+        OtpToken otpToken = new OtpToken(admin.getEmail(), otpCode, expiresAt);
+        otpTokenRepository.save(otpToken);
+
+        emailService.sendAdminLoginOtpEmail(admin.getEmail(), otpCode);
+        auditLogService.log("ADMIN_OTP_SENT", admin.getEmail(), "Generated and dispatched Admin login OTP", null);
+
+        return Map.of(
+                "email", admin.getEmail(),
+                "message", "Admin login OTP dispatched to " + admin.getEmail()
+        );
+    }
+
+    @Transactional
+    public AuthResponse verifyAdminLoginOtp(String email, String otp) {
+        String cleanEmail = email.trim().toLowerCase();
+        String cleanOtp = otp.trim();
+
+        User admin = userRepository.findByEmail(cleanEmail)
+                .filter(u -> u.getRole() == Role.ROLE_ADMIN)
+                .orElseThrow(() -> new IllegalArgumentException("No authorized administrator account found for: " + cleanEmail));
+
+        OtpToken otpToken = otpTokenRepository
+                .findTopByEmailAndOtpCodeAndIsUsedFalseAndExpiresAtAfter(cleanEmail, cleanOtp, LocalDateTime.now())
+                .orElseThrow(() -> new IllegalArgumentException("Invalid or expired Admin login OTP."));
+
+        otpToken.setUsed(true);
+        otpTokenRepository.save(otpToken);
+
+        String token = tokenProvider.generateToken(admin.getEmail(), admin.getRole().name(), admin.getFullName());
+        auditLogService.log("ADMIN_OTP_LOGIN", cleanEmail, "Admin logged in via email OTP", null);
+
+        return new AuthResponse(token, admin.getId(), admin.getEmail(), admin.getFullName(), admin.getRole(), admin.isEmailVerified(), admin.isAadhaarVerified());
     }
 
     public AuthResponse login(LoginRequest req) {

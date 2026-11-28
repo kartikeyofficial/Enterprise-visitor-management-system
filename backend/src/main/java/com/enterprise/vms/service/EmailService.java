@@ -4,6 +4,7 @@ import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
@@ -15,16 +16,34 @@ public class EmailService {
 
     private final JavaMailSender mailSender;
 
+    @Value("${spring.mail.username:noreply@enterprise.com}")
+    private String fromAddress;
+
     @Autowired(required = false)
     public EmailService(JavaMailSender mailSender) {
         this.mailSender = mailSender;
     }
 
     public boolean sendOtpEmail(String recipientEmail, String otpCode) {
-        String subject = "Enterprise VMS - Your Email Verification OTP: " + otpCode;
-        String htmlContent = buildOtpEmailHtml(recipientEmail, otpCode);
+        return sendVerificationEmail(
+                recipientEmail,
+                otpCode,
+                "Enterprise VMS - Your Email Verification OTP: " + otpCode,
+                buildOtpEmailHtml(recipientEmail, otpCode, "Visitor Verification", "verify your visitor check-in email address")
+        );
+    }
 
-        // Always log OTP in server logs for developer inspection & testing
+    public boolean sendAdminLoginOtpEmail(String recipientEmail, String otpCode) {
+        return sendVerificationEmail(
+                recipientEmail,
+                otpCode,
+                "Enterprise VMS - Admin Login OTP: " + otpCode,
+                buildOtpEmailHtml(recipientEmail, otpCode, "Administrator Sign-In", "authenticate your Admin Reception session")
+        );
+    }
+
+    private boolean sendVerificationEmail(String recipientEmail, String otpCode, String subject, String htmlContent) {
+        // Log OTP in server console when SMTP is unavailable in local dev
         logger.info("=================================================================");
         logger.info("  EMAIL VERIFICATION OTP FOR: {}", recipientEmail);
         logger.info("  OTP CODE: >>> {} <<<", otpCode);
@@ -41,7 +60,7 @@ public class EmailService {
             helper.setTo(recipientEmail);
             helper.setSubject(subject);
             helper.setText(htmlContent, true);
-            helper.setFrom("rajputkartikey10@gmail.com", "Enterprise Visitor Management");
+            helper.setFrom(fromAddress, "Enterprise Visitor Management");
 
             mailSender.send(message);
             logger.info("OTP email successfully dispatched to: {}", recipientEmail);
@@ -52,7 +71,7 @@ public class EmailService {
         }
     }
 
-    private String buildOtpEmailHtml(String recipientEmail, String otpCode) {
+    private String buildOtpEmailHtml(String recipientEmail, String otpCode, String title, String purposeText) {
         return "<!DOCTYPE html>" +
                 "<html><head><style>" +
                 "body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #F7F7F2; margin: 0; padding: 20px; color: #2B3324; }" +
@@ -66,13 +85,12 @@ public class EmailService {
                 "</style></head>" +
                 "<body>" +
                 "<div class='container'>" +
-                "<div class='header'><h2>Enterprise Visitor Portal</h2></div>" +
+                "<div class='header'><h2>Enterprise Visitor Portal &bull; " + title + "</h2></div>" +
                 "<div class='content'>" +
                 "<p>Hello,</p>" +
-                "<p>Thank you for initiating your visitor check-in pass. Use the following One-Time Password (OTP) to verify your email address <strong>" + recipientEmail + "</strong>:</p>" +
+                "<p>Use the following One-Time Password (OTP) to " + purposeText + " for <strong>" + recipientEmail + "</strong>:</p>" +
                 "<div class='otp-box'><div class='otp-code'>" + otpCode + "</div></div>" +
                 "<p>This OTP is valid for <strong>10 minutes</strong>. Do not share this OTP with anyone.</p>" +
-                "<p>Once verified, you will proceed to details entry and instant DigiLocker Aadhaar e-KYC.</p>" +
                 "</div>" +
                 "<div class='footer'>Enterprise Visitor Management System &bull; Secure Reception Services</div>" +
                 "</div></body></html>";

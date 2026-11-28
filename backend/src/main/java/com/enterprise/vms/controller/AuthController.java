@@ -82,6 +82,18 @@ public class AuthController {
         return ResponseEntity.ok(ApiResponse.ok("Aadhaar verified successfully via DigiLocker Partner KYC", result));
     }
 
+    @PostMapping("/admin/send-otp")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> sendAdminOtp(@Valid @RequestBody RegisterEmailRequest req) {
+        Map<String, Object> result = authService.sendAdminLoginOtp(req.getEmail());
+        return ResponseEntity.ok(ApiResponse.ok("Admin login OTP dispatched to " + req.getEmail(), result));
+    }
+
+    @PostMapping("/admin/verify-otp")
+    public ResponseEntity<ApiResponse<AuthResponse>> verifyAdminOtp(@Valid @RequestBody VerifyOtpRequest req) {
+        AuthResponse response = authService.verifyAdminLoginOtp(req.getEmail(), req.getOtp());
+        return ResponseEntity.ok(ApiResponse.ok("Admin login successful", response));
+    }
+
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest req) {
         AuthResponse response = authService.login(req);

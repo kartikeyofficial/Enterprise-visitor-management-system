@@ -67,7 +67,7 @@ public class HostManagementService {
 
         User user = new User();
         user.setEmail(email);
-        user.setPassword(passwordEncoder.encode("Host@12345"));
+        user.setPassword(passwordEncoder.encode(java.util.UUID.randomUUID().toString()));
         user.setFirstName(request.getFirstName().trim());
         user.setLastName(request.getLastName() != null ? request.getLastName().trim() : "");
         user.setPhone(request.getPhone() != null ? request.getPhone().trim() : "");
