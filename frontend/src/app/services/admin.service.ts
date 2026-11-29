@@ -1,14 +1,15 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { ApiResponse, AuditLog, CheckInRecord, DashboardStats, HostDto, HostRequest, ScanResultResponse, VisitorPassDto } from '../models/models';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AdminService {
-  private adminApiUrl = 'http://localhost:8080/api/admin';
-  private hostApiUrl = 'http://localhost:8080/api/host';
+  private adminApiUrl = `${environment.apiUrl}/admin`;
+  private hostApiUrl = `${environment.apiUrl}/host`;
 
   constructor(private http: HttpClient) {}
 

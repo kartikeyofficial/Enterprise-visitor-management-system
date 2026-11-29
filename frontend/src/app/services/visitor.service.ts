@@ -1,13 +1,14 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { ApiResponse, HostDto, VisitorPassDto } from '../models/models';
 
 @Injectable({
   providedIn: 'root'
 })
 export class VisitorService {
-  private apiUrl = 'http://localhost:8080/api/visitor';
+  private apiUrl = `${environment.apiUrl}/visitor`;
 
   constructor(private http: HttpClient) {}
 
