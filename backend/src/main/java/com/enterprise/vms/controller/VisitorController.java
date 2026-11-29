@@ -3,6 +3,7 @@ package com.enterprise.vms.controller;
 import com.enterprise.vms.dto.ApiResponse;
 import com.enterprise.vms.dto.HostDto;
 import com.enterprise.vms.dto.VisitorPassDto;
+import com.enterprise.vms.model.HostProfile;
 import com.enterprise.vms.model.User;
 import com.enterprise.vms.model.VisitorPass;
 import com.enterprise.vms.repository.HostProfileRepository;
@@ -37,7 +38,7 @@ public class VisitorController {
         VisitorPass pass = passRepository.findByPassCode(passCode)
                 .orElseThrow(() -> new IllegalArgumentException("Pass not found with code: " + passCode));
 
-        return ResponseEntity.ok(ApiResponse.ok("Pass details retrieved", VisitorPassDto.fromEntity(pass)));
+        return ResponseEntity.ok(ApiResponse.ok("Pass details retrieved", toDtoWithHost(pass)));
     }
 
     @GetMapping("/hosts")
@@ -56,9 +57,16 @@ public class VisitorController {
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
         List<VisitorPassDto> passes = passRepository.findByVisitorIdOrderByCreatedAtDesc(visitor.getId()).stream()
-                .map(VisitorPassDto::fromEntity)
+                .map(this::toDtoWithHost)
                 .collect(Collectors.toList());
 
         return ResponseEntity.ok(ApiResponse.ok("My passes retrieved", passes));
+    }
+
+    private VisitorPassDto toDtoWithHost(VisitorPass pass) {
+        HostProfile profile = pass.getHost() != null
+                ? hostProfileRepository.findByUserId(pass.getHost().getId()).orElse(null)
+                : null;
+        return VisitorPassDto.fromEntity(pass, profile);
     }
 }

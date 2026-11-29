@@ -37,23 +37,27 @@ import { VisitorPassDto } from '../../models/models';
               <h2 class="v-name">{{ pass.visitorName }}</h2>
               <div class="v-company">{{ pass.company || 'External Guest' }}</div>
 
-              <div class="aadhaar-badge" *ngIf="pass.aadhaarVerified">
+              <div class="aadhar-badge" *ngIf="pass.govtIdVerified">
                 <i class="ri-verified-badge-fill"></i>
-                <span>DigiLocker Aadhaar e-KYC Verified</span>
+                <span>Govt. ID Verified{{ pass.govtIdType ? ' (' + getGovtIdLabel(pass.govtIdType) + ': ' + pass.govtIdMasked + ')' : '' }}</span>
               </div>
 
               <div class="meta-rows">
                 <div class="meta-r">
                   <span class="m-k">Host:</span>
-                  <span class="m-v">{{ pass.hostName }} ({{ pass.hostDepartment }})</span>
+                  <span class="m-v">{{ pass.hostName }}<ng-container *ngIf="pass.hostDesignation"> ({{ pass.hostDesignation }})</ng-container></span>
+                </div>
+                <div class="meta-r">
+                  <span class="m-k">Host Location:</span>
+                  <span class="m-v">{{ pass.hostCabin || pass.hostDepartment || 'Main Reception' }}</span>
                 </div>
                 <div class="meta-r">
                   <span class="m-k">Purpose:</span>
                   <span class="m-v">{{ pass.purpose }}</span>
                 </div>
                 <div class="meta-r">
-                  <span class="m-k">Date:</span>
-                  <span class="m-v">{{ pass.visitDate }}</span>
+                  <span class="m-k">Visited Date:</span>
+                  <span class="m-v">{{ pass.visitDate | date:'dd MMM yyyy' }}<ng-container *ngIf="pass.createdAt"> &bull; {{ pass.createdAt | date:'hh:mm a' }}</ng-container></span>
                 </div>
               </div>
             </div>
@@ -174,7 +178,7 @@ import { VisitorPassDto } from '../../models/models';
       color: var(--text-muted);
       margin-bottom: 10px;
     }
-    .aadhaar-badge {
+    .aadhar-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -196,7 +200,7 @@ import { VisitorPassDto } from '../../models/models';
       display: flex;
       gap: 8px;
     }
-    .m-k { font-weight: 600; color: var(--text-secondary); width: 70px; }
+    .m-k { font-weight: 600; color: var(--text-secondary); min-width: 108px; flex-shrink: 0; }
     .m-v { font-weight: 500; color: var(--text-primary); }
     .b-footer {
       background: var(--bg-surface-alt);
@@ -248,5 +252,11 @@ export class BadgeViewComponent implements OnInit {
 
   printBadge() {
     window.print();
+  }
+
+  getGovtIdLabel(idType?: string): string {
+    if (idType === 'PAN') return 'PAN Card';
+    if (idType === 'VOTER_ID') return 'Voter ID';
+    return 'Aadhar Card';
   }
 }

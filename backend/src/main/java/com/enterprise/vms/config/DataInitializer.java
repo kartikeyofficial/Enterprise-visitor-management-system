@@ -70,7 +70,7 @@ public class DataInitializer implements CommandLineRunner {
             admin.setCompany(adminCompany);
             admin.setRole(Role.ROLE_ADMIN);
             admin.setEmailVerified(true);
-            admin.setAadhaarVerified(true);
+            admin.setGovtIdVerified(true);
 
             userRepository.save(admin);
             logger.info("Initial administrator account seeded from configuration.");

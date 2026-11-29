@@ -14,7 +14,7 @@ import { AuthService } from '../../services/auth.service';
         <div class="hero-container">
           <div class="hero-badge">
             <i class="ri-shield-star-fill"></i>
-            <span>Enterprise Security • DigiLocker e-KYC • QR Pass</span>
+            <span>Enterprise Security • Govt. ID Verification • QR Pass</span>
           </div>
 
           <h1 class="hero-title">
@@ -23,8 +23,8 @@ import { AuthService } from '../../services/auth.service';
           </h1>
 
           <p class="hero-subtitle">
-            Engineered with Features real-time visitor registration, 
-            OTP mail verification, DigiLocker Aadhaar e-KYC, host authorization, and instant QR scan check-in.
+            Engineered with real-time visitor registration, 
+            OTP mail verification, Government ID validation (Aadhar, PAN, or Voter ID), host authorization, and instant QR scan check-in.
           </p>
 
           <div class="hero-cta-group">
@@ -47,9 +47,9 @@ import { AuthService } from '../../services/auth.service';
             </div>
 
             <div class="feature-card card-modern">
-              <div class="f-icon green"><i class="ri-fingerprint-line"></i></div>
-              <h3>Verify with DigiLocker</h3>
-              <p>Dedicated DigiLocker Partner KYC integration via OAuth 2.0 consent, Partner API Key, and masked Aadhaar verification.</p>
+              <div class="f-icon green"><i class="ri-id-card-line"></i></div>
+              <h3>Government ID Verification</h3>
+              <p>Strict format-validated verification using Aadhar Card, PAN Card, or Voter ID before issuing any QR badge.</p>
             </div>
 
             <div class="feature-card card-modern">
@@ -83,8 +83,8 @@ import { AuthService } from '../../services/auth.service';
               <div class="wf-arrow"><i class="ri-arrow-right-line"></i></div>
               <div class="wf-step">
                 <div class="wf-num">3</div>
-                <strong>DigiLocker KYC</strong>
-                <span>Aadhaar ID authorization</span>
+                <strong>Government ID</strong>
+                <span>Aadhar / PAN / Voter ID</span>
               </div>
               <div class="wf-arrow"><i class="ri-arrow-right-line"></i></div>
               <div class="wf-step">

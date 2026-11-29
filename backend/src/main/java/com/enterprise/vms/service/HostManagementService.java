@@ -74,7 +74,7 @@ public class HostManagementService {
         user.setCompany("Enterprise HQ");
         user.setRole(Role.ROLE_HOST);
         user.setEmailVerified(true);
-        user.setAadhaarVerified(true);
+        user.setGovtIdVerified(true);
         user = userRepository.save(user);
 
         HostProfile profile = new HostProfile(

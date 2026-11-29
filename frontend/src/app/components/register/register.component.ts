@@ -1,10 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { VisitorService } from '../../services/visitor.service';
-import { DigiLockerPartnerStatus, HostDto, VisitorPassDto } from '../../models/models';
+import { GovtIdType, HostDto, VisitorPassDto } from '../../models/models';
 
 @Component({
   selector: 'app-register',
@@ -19,7 +19,7 @@ import { DigiLockerPartnerStatus, HostDto, VisitorPassDto } from '../../models/m
           <div class="header-pill">Visitor Check-In Portal</div>
           <h1 class="page-title">Digital Visitor Registration</h1>
           <p class="page-desc">
-            Complete email verification, visitor details, and instant DigiLocker Aadhaar e-KYC to generate your QR pass.
+            Complete email verification, visitor details, and Government ID verification (Aadhar, PAN, or Voter ID) to generate your QR pass.
           </p>
         </div>
 
@@ -48,7 +48,7 @@ import { DigiLockerPartnerStatus, HostDto, VisitorPassDto } from '../../models/m
               <i *ngIf="currentStep > 3" class="ri-check-line"></i>
               <span *ngIf="currentStep <= 3">3</span>
             </div>
-            <span class="step-label">DigiLocker KYC</span>
+            <span class="step-label">Government ID</span>
           </div>
           <div class="step-line" [class.filled]="currentStep > 3"></div>
 
@@ -205,82 +205,137 @@ import { DigiLockerPartnerStatus, HostDto, VisitorPassDto } from '../../models/m
               (click)="submitVisitorDetails()"
             >
               <i *ngIf="loading" class="ri-loader-4-line ri-spin"></i>
-              <span>Next: DigiLocker Aadhaar Verification</span>
+              <span>Next: Government ID Verification</span>
               <i *ngIf="!loading" class="ri-arrow-right-line"></i>
             </button>
           </div>
         </div>
 
         <!-- ============================================================== -->
-        <!-- STEP 3: DIGILOCKER PARTNER KYC (VERIFY WITH DIGILOCKER) -->
+        <!-- STEP 3: GOVERNMENT ID VERIFICATION (AADHAR / PAN / VOTER ID) -->
         <!-- ============================================================== -->
         <div *ngIf="currentStep === 3" class="card-modern step-card fade-in">
-          <div class="digilocker-badge-header">
-            <div class="digilocker-logo-box">
-              <i class="ri-fingerprint-line"></i>
-              <span>Verify with DigiLocker</span>
+          <div class="govt-id-badge-header">
+            <div class="govt-id-logo-box">
+              <i class="ri-id-card-line"></i>
+              <span>Government ID Verification</span>
             </div>
             <div class="uidai-pill">
               <i class="ri-shield-check-fill"></i>
-              <span>Govt. of India Partner e-KYC</span>
+              <span>Mandatory Format Check</span>
             </div>
           </div>
 
           <div class="card-head">
             <div>
-              <h3>Dedicated DigiLocker Identity Verification</h3>
+              <h3>Select &amp; Enter Valid Government ID</h3>
               <p class="text-muted">
-                Aadhaar e-KYC is performed exclusively on the official DigiLocker Partner KYC platform. Your Aadhaar number and OTP are never entered on this website.
+                Choose one valid Government ID (Aadhar Card, PAN Card, or Voter ID) and enter its number in the valid official format to unlock your Digital Badge.
               </p>
             </div>
           </div>
 
-          <div class="digilocker-content">
-            <div class="partner-summary-box">
-              <div class="partner-row">
-                <span class="p-label">Visitor Profile</span>
-                <strong>{{ firstName }} {{ lastName }} ({{ email }})</strong>
-              </div>
-              <div class="partner-row" *ngIf="generatedPass">
-                <span class="p-label">Visitor Pass Ref</span>
-                <code>{{ generatedPass.passCode }}</code>
-              </div>
-              <div class="partner-row" *ngIf="partnerStatus">
-                <span class="p-label">DigiLocker Partner API</span>
-                <span class="partner-chip">
-                  <i class="ri-key-2-line"></i>
-                  {{ partnerStatus.clientId }} &bull; Key {{ partnerStatus.maskedApiKey }} ({{ partnerStatus.partnerMode | uppercase }})
-                </span>
+          <div class="govt-id-content">
+            <!-- Government ID Type Selector -->
+            <div class="form-group">
+              <label class="form-label">Select Government ID Document *</label>
+              <div class="govt-id-grid">
+                <button
+                  type="button"
+                  class="govt-id-option"
+                  [class.selected]="selectedGovtIdType === 'AADHAR'"
+                  (click)="selectGovtIdType('AADHAR')"
+                >
+                  <i class="ri-fingerprint-line"></i>
+                  <div>
+                    <strong>Aadhar Card</strong>
+                    <small>12 digits (starts 2–9)</small>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  class="govt-id-option"
+                  [class.selected]="selectedGovtIdType === 'PAN'"
+                  (click)="selectGovtIdType('PAN')"
+                >
+                  <i class="ri-bank-card-line"></i>
+                  <div>
+                    <strong>PAN Card</strong>
+                    <small>10 chars (ABCDE1234F)</small>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  class="govt-id-option"
+                  [class.selected]="selectedGovtIdType === 'VOTER_ID'"
+                  (click)="selectGovtIdType('VOTER_ID')"
+                >
+                  <i class="ri-government-line"></i>
+                  <div>
+                    <strong>Voter ID (EPIC)</strong>
+                    <small>10 chars (ABC1234567)</small>
+                  </div>
+                </button>
               </div>
             </div>
 
-            <div class="dl-platform-info">
-              <i class="ri-external-link-line"></i>
-              <div>
-                <strong>How this works</strong>
-                <p>Clicking below redirects you securely via OAuth 2.0 to the dedicated DigiLocker platform. Once you authorize Aadhaar e-KYC consent there, you will return automatically to unlock your Digital Badge.</p>
+            <!-- Government ID Number Input -->
+            <div class="form-group">
+              <label class="form-label" for="govt-id-input">{{ getGovtIdInputLabel() }} *</label>
+              <div class="input-with-icon">
+                <i class="ri-id-card-line input-icon"></i>
+                <input
+                  id="govt-id-input"
+                  type="text"
+                  [maxlength]="getGovtIdMaxLength()"
+                  [(ngModel)]="govtIdNumber"
+                  (input)="onGovtIdInput()"
+                  [placeholder]="getGovtIdPlaceholder()"
+                  class="form-input id-number-field"
+                  [class.input-valid]="govtIdNumber && isValidGovtId()"
+                  [class.input-invalid]="govtIdNumber && !isValidGovtId()"
+                  [disabled]="loading"
+                />
+              </div>
+
+              <small class="helper-text">{{ getGovtIdFormatHint() }}</small>
+
+              <div *ngIf="govtIdNumber && !isValidGovtId()" class="format-feedback error">
+                <i class="ri-close-circle-line"></i>
+                <span>{{ getGovtIdErrorText() }}</span>
+              </div>
+
+              <div *ngIf="govtIdNumber && isValidGovtId()" class="format-feedback valid">
+                <i class="ri-checkbox-circle-line"></i>
+                <span>Valid {{ getGovtIdLabel(selectedGovtIdType) }} format verified.</span>
               </div>
             </div>
 
             <div class="consent-box">
               <label class="checkbox-container">
-                <input type="checkbox" [(ngModel)]="digiLockerConsent" />
+                <input type="checkbox" [(ngModel)]="govtIdDeclaration" />
                 <span class="checkbox-label">
-                  I agree to verify my identity on the official DigiLocker Partner platform and share masked Aadhaar e-KYC details with Enterprise VMS.
+                  I confirm that the selected Government ID number is authentic and matches my official ID card to present at reception if requested.
                 </span>
               </label>
             </div>
 
-            <button
-              class="btn btn-digilocker btn-block"
-              [disabled]="loading || !digiLockerConsent"
-              (click)="verifyWithDigiLocker()"
-            >
-              <i *ngIf="loading" class="ri-loader-4-line ri-spin"></i>
-              <i *ngIf="!loading" class="ri-fingerprint-line"></i>
-              <span>{{ loading ? 'Redirecting to DigiLocker Platform...' : 'Verify with DigiLocker' }}</span>
-              <i *ngIf="!loading" class="ri-arrow-right-up-line"></i>
-            </button>
+            <div class="action-buttons">
+              <button
+                class="btn btn-primary btn-block"
+                [disabled]="loading || !govtIdDeclaration || !isValidGovtId()"
+                (click)="verifyGovtId()"
+              >
+                <i *ngIf="loading" class="ri-loader-4-line ri-spin"></i>
+                <i *ngIf="!loading" class="ri-shield-check-line"></i>
+                <span>{{ loading ? 'Verifying ID & Generating Badge...' : 'Verify ID & Issue Digital Badge' }}</span>
+              </button>
+              <button type="button" class="btn btn-secondary" [disabled]="loading" (click)="backToVisitorDetails()">
+                Back
+              </button>
+            </div>
           </div>
         </div>
 
@@ -328,21 +383,25 @@ import { DigiLockerPartnerStatus, HostDto, VisitorPassDto } from '../../models/m
 
                   <div class="kyc-verified-ribbon">
                     <i class="ri-verified-badge-fill"></i>
-                    <span>DigiLocker Aadhaar e-KYC Verified</span>
+                    <span>Govt. ID Verified ({{ getGovtIdLabel(generatedPass.govtIdType) }}: {{ generatedPass.govtIdMasked }})</span>
                   </div>
 
                   <div class="details-list">
                     <div class="detail-row">
                       <span class="detail-title">Host:</span>
-                      <span class="detail-val">{{ generatedPass.hostName }} ({{ generatedPass.hostDepartment }})</span>
+                      <span class="detail-val">{{ generatedPass.hostName }}<ng-container *ngIf="generatedPass.hostDesignation"> ({{ generatedPass.hostDesignation }})</ng-container></span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-title">Host Location:</span>
+                      <span class="detail-val">{{ generatedPass.hostCabin || generatedPass.hostDepartment || 'Main Reception' }}</span>
                     </div>
                     <div class="detail-row">
                       <span class="detail-title">Purpose:</span>
                       <span class="detail-val">{{ generatedPass.purpose }}</span>
                     </div>
                     <div class="detail-row">
-                      <span class="detail-title">Visit Date:</span>
-                      <span class="detail-val">{{ generatedPass.visitDate }}</span>
+                      <span class="detail-title">Visited Date:</span>
+                      <span class="detail-val">{{ generatedPass.visitDate | date:'dd MMM yyyy' }}<ng-container *ngIf="generatedPass.createdAt"> &bull; {{ generatedPass.createdAt | date:'hh:mm a' }}</ng-container></span>
                     </div>
                     <div class="detail-row">
                       <span class="detail-title">Email:</span>
@@ -597,20 +656,20 @@ import { DigiLockerPartnerStatus, HostDto, VisitorPassDto } from '../../models/m
     .otp-pill:hover {
       background: var(--olive-100);
     }
-    /* DigiLocker */
-    .digilocker-badge-header {
+    /* Government ID Verification */
+    .govt-id-badge-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 16px;
     }
-    .digilocker-logo-box {
+    .govt-id-logo-box {
       display: flex;
       align-items: center;
       gap: 8px;
       font-weight: 800;
       font-size: 18px;
-      color: #003366;
+      color: var(--olive-800);
     }
     .uidai-pill {
       display: flex;
@@ -642,89 +701,78 @@ import { DigiLockerPartnerStatus, HostDto, VisitorPassDto } from '../../models/m
       margin-top: 4px;
       display: block;
     }
-    .partner-summary-box {
-      background: var(--bg-surface-alt);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 14px 18px;
-      margin-bottom: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .partner-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .govt-id-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 12px;
-      font-size: 13.5px;
-      flex-wrap: wrap;
+      margin-top: 6px;
     }
-    .p-label {
+    .govt-id-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-surface);
+      cursor: pointer;
+      text-align: left;
+      transition: all var(--transition-fast);
+      color: var(--text-primary);
+    }
+    .govt-id-option i {
+      font-size: 22px;
+      color: var(--olive-700);
+      flex-shrink: 0;
+    }
+    .govt-id-option strong {
+      display: block;
+      font-size: 13px;
+      color: var(--olive-900);
+    }
+    .govt-id-option small {
+      display: block;
+      font-size: 11px;
       color: var(--text-muted);
-      font-weight: 600;
-      font-size: 12.5px;
     }
-    .partner-chip {
-      display: inline-flex;
+    .govt-id-option:hover {
+      border-color: var(--olive-500);
+      background: var(--olive-50);
+    }
+    .govt-id-option.selected {
+      border-color: var(--olive-700);
+      background: var(--olive-100);
+      box-shadow: 0 0 0 3px rgba(96, 114, 85, 0.16);
+    }
+    .id-number-field {
+      font-family: monospace;
+      font-size: 16px;
+      letter-spacing: 1.5px;
+      font-weight: 600;
+    }
+    .input-valid {
+      border-color: #2E7D32 !important;
+    }
+    .input-invalid {
+      border-color: #C62828 !important;
+    }
+    .format-feedback {
+      display: flex;
       align-items: center;
       gap: 6px;
-      background: #EBF3FA;
-      color: #0E4968;
-      padding: 4px 10px;
-      border-radius: var(--radius-full);
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 600;
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
     }
-    .dl-platform-info {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      background: #F4F8FC;
-      border: 1px solid #C8DCF0;
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
-      margin-bottom: 16px;
-      color: #10375C;
-      font-size: 13px;
+    .format-feedback.valid {
+      background: #E8F5E9;
+      color: #2E7D32;
     }
-    .dl-platform-info i {
-      font-size: 20px;
-      color: #145DA0;
-      margin-top: 2px;
-    }
-    .dl-platform-info strong {
-      display: block;
-      margin-bottom: 3px;
-      font-size: 13.5px;
-    }
-    .dl-platform-info p {
-      margin: 0;
-      color: #36597A;
-      line-height: 1.45;
-    }
-    .btn-digilocker {
-      background: linear-gradient(135deg, #0E4B8A, #145DA0);
-      color: #FFFFFF;
-      border: none;
-      padding: 13px 20px;
-      border-radius: var(--radius-md);
-      font-weight: 700;
-      font-size: 15px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-    .btn-digilocker:hover:not(:disabled) {
-      transform: translateY(-1px);
-      box-shadow: 0 8px 20px rgba(20, 93, 160, 0.28);
-    }
-    .btn-digilocker:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
+    .format-feedback.error {
+      background: #FFEBEE;
+      color: #C62828;
     }
     /* Digital Badge */
     .badge-card-wrapper {
@@ -843,7 +891,8 @@ import { DigiLockerPartnerStatus, HostDto, VisitorPassDto } from '../../models/m
     .detail-title {
       font-weight: 600;
       color: var(--text-secondary);
-      width: 80px;
+      min-width: 112px;
+      flex-shrink: 0;
     }
     .detail-val {
       color: var(--text-primary);
@@ -874,6 +923,7 @@ import { DigiLockerPartnerStatus, HostDto, VisitorPassDto } from '../../models/m
       .badge-photo-and-qr { flex-direction: column; text-align: center; }
       .detail-row { justify-content: center; }
       .form-grid { grid-template-columns: 1fr; }
+      .govt-id-grid { grid-template-columns: 1fr; }
     }
   `]
 })
@@ -898,9 +948,10 @@ export class RegisterComponent implements OnInit {
   selectedHostId: number | null = null;
   availableHosts: HostDto[] = [];
 
-  // Step 3: DigiLocker Partner KYC
-  digiLockerConsent = true;
-  partnerStatus: DigiLockerPartnerStatus | null = null;
+  // Step 3: Government ID Verification
+  selectedGovtIdType: GovtIdType = 'AADHAR';
+  govtIdNumber = '';
+  govtIdDeclaration = true;
 
   // Step 4: Digital Badge
   generatedPass: VisitorPassDto | null = null;
@@ -908,80 +959,11 @@ export class RegisterComponent implements OnInit {
   constructor(
     public authService: AuthService,
     private visitorService: VisitorService,
-    private router: Router,
-    private route: ActivatedRoute
+    private router: Router
   ) {}
 
   ngOnInit() {
     this.loadHosts();
-    this.loadPartnerStatus();
-    this.handleDigiLockerReturnParams();
-  }
-
-  loadPartnerStatus() {
-    this.authService.getDigiLockerPartnerStatus().subscribe({
-      next: res => {
-        if (res.success) {
-          this.partnerStatus = res.data;
-        }
-      },
-      error: () => {}
-    });
-  }
-
-  private handleDigiLockerReturnParams() {
-    this.route.queryParams.subscribe(params => {
-      const kycState = params['kyc'];
-      const kycError = params['kycError'];
-      const paramPassCode = params['passCode'];
-
-      let pending: any = null;
-      try {
-        const raw = sessionStorage.getItem('vms_dl_pending');
-        if (raw) pending = JSON.parse(raw);
-      } catch {}
-
-      if (kycState === 'verified') {
-        const passCode = paramPassCode || pending?.passCode;
-        sessionStorage.removeItem('vms_dl_pending');
-        if (passCode) {
-          this.loading = true;
-          this.visitorService.getPassByCode(passCode).subscribe({
-            next: res => {
-              this.loading = false;
-              this.isError = false;
-              this.generatedPass = res.data;
-              if (this.generatedPass) {
-                this.generatedPass.aadhaarVerified = true;
-              }
-              this.statusMessage = 'Aadhaar successfully verified via DigiLocker Partner KYC!';
-              this.currentStep = 4;
-            },
-            error: () => {
-              this.loading = false;
-              this.statusMessage = 'DigiLocker KYC verified, but failed to load pass details.';
-            }
-          });
-        }
-      } else if (kycError) {
-        this.isError = true;
-        this.statusMessage = kycError;
-        if (pending) {
-          this.email = pending.email || this.email;
-          this.firstName = pending.firstName || this.firstName;
-          this.lastName = pending.lastName || this.lastName;
-          if (pending.passCode) {
-            this.visitorService.getPassByCode(pending.passCode).subscribe({
-              next: res => {
-                if (res.success) this.generatedPass = res.data;
-              },
-              error: () => {}
-            });
-          }
-        }
-        this.currentStep = 3;
-      }
-    });
   }
 
   loadHosts() {
@@ -1062,11 +1044,11 @@ export class RegisterComponent implements OnInit {
     };
 
     this.authService.completeProfile(payload).subscribe({
-      next: res => {
+      next: () => {
         this.loading = false;
         this.isError = false;
-        this.generatedPass = res.data;
-        this.currentStep = 3; // Go to DigiLocker Aadhaar verification!
+        this.statusMessage = 'Visitor details saved. Select and enter a valid Government ID to generate your Digital Badge.';
+        this.currentStep = 3;
       },
       error: err => {
         this.loading = false;
@@ -1076,40 +1058,123 @@ export class RegisterComponent implements OnInit {
     });
   }
 
-  verifyWithDigiLocker() {
-    if (!this.digiLockerConsent || !this.email) return;
+  selectGovtIdType(type: GovtIdType) {
+    this.selectedGovtIdType = type;
+    this.govtIdNumber = '';
+    this.statusMessage = '';
+    this.isError = false;
+  }
+
+  onGovtIdInput() {
+    if (this.selectedGovtIdType === 'AADHAR') {
+      let clean = this.govtIdNumber.replace(/[^0-9]/g, '');
+      if (clean.length > 12) clean = clean.substring(0, 12);
+      const parts: string[] = [];
+      for (let i = 0; i < clean.length; i += 4) {
+        parts.push(clean.substring(i, i + 4));
+      }
+      this.govtIdNumber = parts.join(' ');
+    } else {
+      let clean = this.govtIdNumber.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (clean.length > 10) clean = clean.substring(0, 10);
+      this.govtIdNumber = clean;
+    }
+  }
+
+  isValidGovtId(): boolean {
+    if (!this.govtIdNumber) return false;
+    if (this.selectedGovtIdType === 'AADHAR') {
+      const clean = this.govtIdNumber.replace(/[\s-]+/g, '');
+      return /^[2-9][0-9]{11}$/.test(clean) && !/^(\d)\1{11}$/.test(clean);
+    }
+    if (this.selectedGovtIdType === 'PAN') {
+      const clean = this.govtIdNumber.trim().toUpperCase().replace(/\s+/g, '');
+      return /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(clean);
+    }
+    if (this.selectedGovtIdType === 'VOTER_ID') {
+      const clean = this.govtIdNumber.trim().toUpperCase().replace(/[\s-]+/g, '');
+      return /^[A-Z]{3}[0-9]{7}$/.test(clean);
+    }
+    return false;
+  }
+
+  getGovtIdInputLabel(): string {
+    if (this.selectedGovtIdType === 'AADHAR') return '12-Digit Aadhar Card Number';
+    if (this.selectedGovtIdType === 'PAN') return '10-Character PAN Card Number';
+    return '10-Character Voter ID (EPIC) Number';
+  }
+
+  getGovtIdMaxLength(): number {
+    return this.selectedGovtIdType === 'AADHAR' ? 14 : 10;
+  }
+
+  getGovtIdPlaceholder(): string {
+    if (this.selectedGovtIdType === 'AADHAR') return '5432 9876 1234';
+    if (this.selectedGovtIdType === 'PAN') return 'ABCDE1234F';
+    return 'ABC1234567';
+  }
+
+  getGovtIdFormatHint(): string {
+    if (this.selectedGovtIdType === 'AADHAR') {
+      return 'Valid format: 12 numeric digits starting with 2–9 (e.g. 5432 9876 1234).';
+    }
+    if (this.selectedGovtIdType === 'PAN') {
+      return 'Valid format: 5 uppercase letters + 4 digits + 1 letter (e.g. ABCDE1234F).';
+    }
+    return 'Valid format: 3 uppercase letters + 7 digits (e.g. ABC1234567).';
+  }
+
+  getGovtIdErrorText(): string {
+    if (this.selectedGovtIdType === 'AADHAR') {
+      return 'Invalid Aadhar format: must be 12 digits starting with 2–9 (cannot get Digital Badge without valid ID).';
+    }
+    if (this.selectedGovtIdType === 'PAN') {
+      return 'Invalid PAN format: must match AAAAA9999A (cannot get Digital Badge without valid ID).';
+    }
+    return 'Invalid Voter ID format: must match AAA9999999 (cannot get Digital Badge without valid ID).';
+  }
+
+  getGovtIdLabel(idType?: string): string {
+    if (idType === 'PAN') return 'PAN Card';
+    if (idType === 'VOTER_ID') return 'Voter ID';
+    return 'Aadhar Card';
+  }
+
+  backToVisitorDetails() {
+    this.statusMessage = '';
+    this.isError = false;
+    this.currentStep = 2;
+  }
+
+  verifyGovtId() {
+    if (!this.selectedHostId || !this.govtIdDeclaration) return;
+    if (!this.isValidGovtId()) {
+      this.isError = true;
+      this.statusMessage = this.getGovtIdErrorText();
+      return;
+    }
+
     this.loading = true;
     this.statusMessage = '';
 
-    try {
-      sessionStorage.setItem('vms_dl_pending', JSON.stringify({
-        email: this.email,
-        passCode: this.generatedPass?.passCode || '',
-        firstName: this.firstName,
-        lastName: this.lastName
-      }));
-    } catch {}
-
-    const callbackUri = window.location.origin + '/digilocker/callback';
-    this.authService.createDigiLockerPartnerSession(
-      this.email,
-      this.generatedPass?.passCode,
-      callbackUri
-    ).subscribe({
+    this.authService.verifyGovtId({
+      email: this.email,
+      idType: this.selectedGovtIdType,
+      idNumber: this.govtIdNumber,
+      hostId: this.selectedHostId,
+      purpose: this.purpose
+    }).subscribe({
       next: res => {
         this.loading = false;
         this.isError = false;
-        if (res.data?.authorizationUrl) {
-          window.location.href = res.data.authorizationUrl;
-        } else {
-          this.isError = true;
-          this.statusMessage = 'DigiLocker authorization URL was not returned by Partner API.';
-        }
+        this.generatedPass = res.data;
+        this.statusMessage = 'Government ID verified and Digital Visitor Badge generated!';
+        this.currentStep = 4;
       },
       error: err => {
         this.loading = false;
         this.isError = true;
-        this.statusMessage = err.error?.message || 'Failed to initiate Verify with DigiLocker Partner session';
+        this.statusMessage = err.error?.message || 'Government ID verification failed. Please enter a valid ID format.';
       }
     });
   }

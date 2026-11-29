@@ -1,5 +1,6 @@
 package com.enterprise.vms.dto;
 
+import com.enterprise.vms.model.HostProfile;
 import com.enterprise.vms.model.PassStatus;
 import com.enterprise.vms.model.VisitorPass;
 import java.time.LocalDate;
@@ -13,7 +14,9 @@ public class VisitorPassDto {
     private String visitorEmail;
     private String visitorPhone;
     private String company;
-    private boolean aadhaarVerified;
+    private boolean govtIdVerified;
+    private String govtIdType;
+    private String govtIdMasked;
     private Long hostId;
     private String hostName;
     private String hostEmail;
@@ -30,6 +33,10 @@ public class VisitorPassDto {
     public VisitorPassDto() {}
 
     public static VisitorPassDto fromEntity(VisitorPass pass) {
+        return fromEntity(pass, null);
+    }
+
+    public static VisitorPassDto fromEntity(VisitorPass pass, HostProfile hostProfile) {
         VisitorPassDto dto = new VisitorPassDto();
         dto.setId(pass.getId());
         dto.setPassCode(pass.getPassCode());
@@ -39,12 +46,19 @@ public class VisitorPassDto {
             dto.setVisitorEmail(pass.getVisitor().getEmail());
             dto.setVisitorPhone(pass.getVisitor().getPhone());
             dto.setCompany(pass.getVisitor().getCompany());
-            dto.setAadhaarVerified(pass.getVisitor().isAadhaarVerified());
+            dto.setGovtIdVerified(pass.getVisitor().isGovtIdVerified());
+            dto.setGovtIdType(pass.getVisitor().getGovtIdType());
+            dto.setGovtIdMasked(pass.getVisitor().getGovtIdMasked());
         }
         if (pass.getHost() != null) {
             dto.setHostId(pass.getHost().getId());
             dto.setHostName(pass.getHost().getFullName());
             dto.setHostEmail(pass.getHost().getEmail());
+        }
+        if (hostProfile != null) {
+            dto.setHostDepartment(hostProfile.getDepartment());
+            dto.setHostDesignation(hostProfile.getDesignation());
+            dto.setHostCabin(hostProfile.getCabinNumber());
         }
         dto.setPurpose(pass.getPurpose());
         dto.setVisitDate(pass.getVisitDate());
@@ -111,12 +125,28 @@ public class VisitorPassDto {
         this.company = company;
     }
 
-    public boolean isAadhaarVerified() {
-        return aadhaarVerified;
+    public boolean isGovtIdVerified() {
+        return govtIdVerified;
     }
 
-    public void setAadhaarVerified(boolean aadhaarVerified) {
-        this.aadhaarVerified = aadhaarVerified;
+    public void setGovtIdVerified(boolean govtIdVerified) {
+        this.govtIdVerified = govtIdVerified;
+    }
+
+    public String getGovtIdType() {
+        return govtIdType;
+    }
+
+    public void setGovtIdType(String govtIdType) {
+        this.govtIdType = govtIdType;
+    }
+
+    public String getGovtIdMasked() {
+        return govtIdMasked;
+    }
+
+    public void setGovtIdMasked(String govtIdMasked) {
+        this.govtIdMasked = govtIdMasked;
     }
 
     public Long getHostId() {

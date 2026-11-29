@@ -38634,7 +38634,8 @@ var VERSION4 = new Version("19.2.25");
 // src/environments/environment.ts
 var environment = {
   production: true,
-  apiUrl: "https://visitor-management-backend-latest.onrender.com/api"
+  // apiUrl: 'https://visitor-management-backend-latest.onrender.com/api'
+  apiUrl: "http://localhost:8080/api"
 };
 
 // src/app/services/auth.service.ts
@@ -38674,32 +38675,15 @@ var AuthService = class _AuthService {
   completeProfile(data) {
     return this.http.post(`${this.apiUrl}/complete-profile`, data);
   }
-  getDigiLockerPartnerStatus() {
-    return this.http.get(`${this.apiUrl}/digilocker/partner/status`);
-  }
-  createDigiLockerPartnerSession(email, passCode, redirectUri) {
-    return this.http.post(`${this.apiUrl}/digilocker/partner/session`, {
-      email,
-      passCode,
-      redirectUri
-    });
-  }
-  authorizeDigiLockerSandboxPlatform(payload) {
-    return this.http.post(`${this.apiUrl}/digilocker/partner/platform/authorize`, payload);
-  }
-  completeDigiLockerPartnerCallback(payload) {
-    return this.http.post(`${this.apiUrl}/digilocker/partner/callback`, payload).pipe(tap((res) => {
+  verifyGovtId(data) {
+    return this.http.post(`${this.apiUrl}/verify-govt-id`, data).pipe(tap((res) => {
       if (res.success) {
-        this.markAadhaarVerifiedInSession();
+        const current = this.currentUserSignal();
+        if (current) {
+          this.setSession(__spreadProps(__spreadValues({}, current), { govtIdVerified: true }));
+        }
       }
     }));
-  }
-  markAadhaarVerifiedInSession() {
-    const current = this.currentUserSignal();
-    if (current) {
-      const updated = __spreadProps(__spreadValues({}, current), { aadhaarVerified: true });
-      this.setSession(updated);
-    }
   }
   sendAdminLoginOtp(email) {
     return this.http.post(`${this.apiUrl}/admin/send-otp`, { email });
@@ -38760,12 +38744,12 @@ var HomeComponent = class _HomeComponent {
   static \u0275fac = function HomeComponent_Factory(__ngFactoryType__) {
     return new (__ngFactoryType__ || _HomeComponent)(\u0275\u0275directiveInject(AuthService));
   };
-  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _HomeComponent, selectors: [["app-home"]], decls: 97, vars: 1, consts: [[1, "home-page"], [1, "hero-section"], [1, "hero-container"], [1, "hero-badge"], [1, "ri-shield-star-fill"], [1, "hero-title"], [1, "text-gradient"], [1, "hero-subtitle"], [1, "hero-cta-group"], ["routerLink", "/register", 1, "btn", "btn-primary", "btn-lg"], [1, "ri-user-add-line"], ["routerLink", "/admin", "class", "btn btn-secondary btn-lg", 4, "ngIf"], [1, "features-grid"], [1, "feature-card", "card-modern"], [1, "f-icon", "olive"], [1, "ri-mail-check-line"], [1, "f-icon", "green"], [1, "ri-fingerprint-line"], [1, "f-icon", "gold"], [1, "ri-qr-code-line"], [1, "f-icon", "dark"], [1, "ri-database-2-line"], [1, "workflow-card", "card-modern"], [1, "wf-title"], [1, "ri-node-tree"], [1, "workflow-steps"], [1, "wf-step"], [1, "wf-num"], [1, "wf-arrow"], [1, "ri-arrow-right-line"], [1, "wf-step", "highlight-step"], ["routerLink", "/admin", 1, "btn", "btn-secondary", "btn-lg"], [1, "ri-qr-scan-2-line"]], template: function HomeComponent_Template(rf, ctx) {
+  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _HomeComponent, selectors: [["app-home"]], decls: 97, vars: 1, consts: [[1, "home-page"], [1, "hero-section"], [1, "hero-container"], [1, "hero-badge"], [1, "ri-shield-star-fill"], [1, "hero-title"], [1, "text-gradient"], [1, "hero-subtitle"], [1, "hero-cta-group"], ["routerLink", "/register", 1, "btn", "btn-primary", "btn-lg"], [1, "ri-user-add-line"], ["routerLink", "/admin", "class", "btn btn-secondary btn-lg", 4, "ngIf"], [1, "features-grid"], [1, "feature-card", "card-modern"], [1, "f-icon", "olive"], [1, "ri-mail-check-line"], [1, "f-icon", "green"], [1, "ri-id-card-line"], [1, "f-icon", "gold"], [1, "ri-qr-code-line"], [1, "f-icon", "dark"], [1, "ri-database-2-line"], [1, "workflow-card", "card-modern"], [1, "wf-title"], [1, "ri-node-tree"], [1, "workflow-steps"], [1, "wf-step"], [1, "wf-num"], [1, "wf-arrow"], [1, "ri-arrow-right-line"], [1, "wf-step", "highlight-step"], ["routerLink", "/admin", 1, "btn", "btn-secondary", "btn-lg"], [1, "ri-qr-scan-2-line"]], template: function HomeComponent_Template(rf, ctx) {
     if (rf & 1) {
       \u0275\u0275elementStart(0, "div", 0)(1, "section", 1)(2, "div", 2)(3, "div", 3);
       \u0275\u0275element(4, "i", 4);
       \u0275\u0275elementStart(5, "span");
-      \u0275\u0275text(6, "Enterprise Security \u2022 DigiLocker e-KYC \u2022 QR Pass");
+      \u0275\u0275text(6, "Enterprise Security \u2022 Govt. ID Verification \u2022 QR Pass");
       \u0275\u0275elementEnd()();
       \u0275\u0275elementStart(7, "h1", 5);
       \u0275\u0275text(8, " Enterprise Visitor ");
@@ -38774,7 +38758,7 @@ var HomeComponent = class _HomeComponent {
       \u0275\u0275text(11, "Management System");
       \u0275\u0275elementEnd()();
       \u0275\u0275elementStart(12, "p", 7);
-      \u0275\u0275text(13, " Engineered with Features real-time visitor registration, OTP mail verification, DigiLocker Aadhaar e-KYC, host authorization, and instant QR scan check-in. ");
+      \u0275\u0275text(13, " Engineered with real-time visitor registration, OTP mail verification, Government ID validation (Aadhar, PAN, or Voter ID), host authorization, and instant QR scan check-in. ");
       \u0275\u0275elementEnd();
       \u0275\u0275elementStart(14, "div", 8)(15, "a", 9);
       \u0275\u0275element(16, "i", 10);
@@ -38796,10 +38780,10 @@ var HomeComponent = class _HomeComponent {
       \u0275\u0275element(30, "i", 17);
       \u0275\u0275elementEnd();
       \u0275\u0275elementStart(31, "h3");
-      \u0275\u0275text(32, "Verify with DigiLocker");
+      \u0275\u0275text(32, "Government ID Verification");
       \u0275\u0275elementEnd();
       \u0275\u0275elementStart(33, "p");
-      \u0275\u0275text(34, "Dedicated DigiLocker Partner KYC integration via OAuth 2.0 consent, Partner API Key, and masked Aadhaar verification.");
+      \u0275\u0275text(34, "Strict format-validated verification using Aadhar Card, PAN Card, or Voter ID before issuing any QR badge.");
       \u0275\u0275elementEnd()();
       \u0275\u0275elementStart(35, "div", 13)(36, "div", 18);
       \u0275\u0275element(37, "i", 19);
@@ -38851,10 +38835,10 @@ var HomeComponent = class _HomeComponent {
       \u0275\u0275text(74, "3");
       \u0275\u0275elementEnd();
       \u0275\u0275elementStart(75, "strong");
-      \u0275\u0275text(76, "DigiLocker KYC");
+      \u0275\u0275text(76, "Government ID");
       \u0275\u0275elementEnd();
       \u0275\u0275elementStart(77, "span");
-      \u0275\u0275text(78, "Aadhaar ID authorization");
+      \u0275\u0275text(78, "Aadhar / PAN / Voter ID");
       \u0275\u0275elementEnd()();
       \u0275\u0275elementStart(79, "div", 28);
       \u0275\u0275element(80, "i", 29);
@@ -38897,7 +38881,7 @@ var HomeComponent = class _HomeComponent {
         <div class="hero-container">
           <div class="hero-badge">
             <i class="ri-shield-star-fill"></i>
-            <span>Enterprise Security \u2022 DigiLocker e-KYC \u2022 QR Pass</span>
+            <span>Enterprise Security \u2022 Govt. ID Verification \u2022 QR Pass</span>
           </div>
 
           <h1 class="hero-title">
@@ -38906,8 +38890,8 @@ var HomeComponent = class _HomeComponent {
           </h1>
 
           <p class="hero-subtitle">
-            Engineered with Features real-time visitor registration, 
-            OTP mail verification, DigiLocker Aadhaar e-KYC, host authorization, and instant QR scan check-in.
+            Engineered with real-time visitor registration, 
+            OTP mail verification, Government ID validation (Aadhar, PAN, or Voter ID), host authorization, and instant QR scan check-in.
           </p>
 
           <div class="hero-cta-group">
@@ -38930,9 +38914,9 @@ var HomeComponent = class _HomeComponent {
             </div>
 
             <div class="feature-card card-modern">
-              <div class="f-icon green"><i class="ri-fingerprint-line"></i></div>
-              <h3>Verify with DigiLocker</h3>
-              <p>Dedicated DigiLocker Partner KYC integration via OAuth 2.0 consent, Partner API Key, and masked Aadhaar verification.</p>
+              <div class="f-icon green"><i class="ri-id-card-line"></i></div>
+              <h3>Government ID Verification</h3>
+              <p>Strict format-validated verification using Aadhar Card, PAN Card, or Voter ID before issuing any QR badge.</p>
             </div>
 
             <div class="feature-card card-modern">
@@ -38966,8 +38950,8 @@ var HomeComponent = class _HomeComponent {
               <div class="wf-arrow"><i class="ri-arrow-right-line"></i></div>
               <div class="wf-step">
                 <div class="wf-num">3</div>
-                <strong>DigiLocker KYC</strong>
-                <span>Aadhaar ID authorization</span>
+                <strong>Government ID</strong>
+                <span>Aadhar / PAN / Voter ID</span>
               </div>
               <div class="wf-arrow"><i class="ri-arrow-right-line"></i></div>
               <div class="wf-step">
@@ -45795,7 +45779,7 @@ function RegisterComponent_div_38_Template(rf, ctx) {
     });
     \u0275\u0275template(39, RegisterComponent_div_38_i_39_Template, 1, 0, "i", 34);
     \u0275\u0275elementStart(40, "span");
-    \u0275\u0275text(41, "Next: DigiLocker Aadhaar Verification");
+    \u0275\u0275text(41, "Next: Government ID Verification");
     \u0275\u0275elementEnd();
     \u0275\u0275template(42, RegisterComponent_div_38_i_42_Template, 1, 0, "i", 68);
     \u0275\u0275elementEnd()()();
@@ -45826,51 +45810,42 @@ function RegisterComponent_div_38_Template(rf, ctx) {
     \u0275\u0275property("ngIf", !ctx_r0.loading);
   }
 }
-function RegisterComponent_div_39_div_23_Template(rf, ctx) {
+function RegisterComponent_div_39_div_50_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 78)(1, "span", 79);
-    \u0275\u0275text(2, "Visitor Pass Ref");
-    \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "code");
-    \u0275\u0275text(4);
+    \u0275\u0275elementStart(0, "div", 94);
+    \u0275\u0275element(1, "i", 95);
+    \u0275\u0275elementStart(2, "span");
+    \u0275\u0275text(3);
     \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
     const ctx_r0 = \u0275\u0275nextContext(2);
-    \u0275\u0275advance(4);
-    \u0275\u0275textInterpolate(ctx_r0.generatedPass.passCode);
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate(ctx_r0.getGovtIdErrorText());
   }
 }
-function RegisterComponent_div_39_div_24_Template(rf, ctx) {
+function RegisterComponent_div_39_div_51_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 78)(1, "span", 79);
-    \u0275\u0275text(2, "DigiLocker Partner API");
-    \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "span", 90);
-    \u0275\u0275element(4, "i", 91);
-    \u0275\u0275text(5);
-    \u0275\u0275pipe(6, "uppercase");
+    \u0275\u0275elementStart(0, "div", 96);
+    \u0275\u0275element(1, "i", 97);
+    \u0275\u0275elementStart(2, "span");
+    \u0275\u0275text(3);
     \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
     const ctx_r0 = \u0275\u0275nextContext(2);
-    \u0275\u0275advance(5);
-    \u0275\u0275textInterpolate3(" ", ctx_r0.partnerStatus.clientId, " \u2022 Key ", ctx_r0.partnerStatus.maskedApiKey, " (", \u0275\u0275pipeBind1(6, 3, ctx_r0.partnerStatus.partnerMode), ") ");
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate1("Valid ", ctx_r0.getGovtIdLabel(ctx_r0.selectedGovtIdType), " format verified.");
   }
 }
-function RegisterComponent_div_39_i_38_Template(rf, ctx) {
+function RegisterComponent_div_39_i_59_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275element(0, "i", 36);
   }
 }
-function RegisterComponent_div_39_i_39_Template(rf, ctx) {
+function RegisterComponent_div_39_i_60_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "i", 73);
-  }
-}
-function RegisterComponent_div_39_i_42_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275element(0, "i", 92);
+    \u0275\u0275element(0, "i", 48);
   }
 }
 function RegisterComponent_div_39_Template(rf, ctx) {
@@ -45879,100 +45854,193 @@ function RegisterComponent_div_39_Template(rf, ctx) {
     \u0275\u0275elementStart(0, "div", 20)(1, "div", 71)(2, "div", 72);
     \u0275\u0275element(3, "i", 73);
     \u0275\u0275elementStart(4, "span");
-    \u0275\u0275text(5, "Verify with DigiLocker");
+    \u0275\u0275text(5, "Government ID Verification");
     \u0275\u0275elementEnd()();
     \u0275\u0275elementStart(6, "div", 74);
     \u0275\u0275element(7, "i", 75);
     \u0275\u0275elementStart(8, "span");
-    \u0275\u0275text(9, "Govt. of India Partner e-KYC");
+    \u0275\u0275text(9, "Mandatory Format Check");
     \u0275\u0275elementEnd()()();
     \u0275\u0275elementStart(10, "div", 21)(11, "div")(12, "h3");
-    \u0275\u0275text(13, "Dedicated DigiLocker Identity Verification");
+    \u0275\u0275text(13, "Select & Enter Valid Government ID");
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(14, "p", 24);
-    \u0275\u0275text(15, " Aadhaar e-KYC is performed exclusively on the official DigiLocker Partner KYC platform. Your Aadhaar number and OTP are never entered on this website. ");
+    \u0275\u0275text(15, " Choose one valid Government ID (Aadhar Card, PAN Card, or Voter ID) and enter its number in the valid official format to unlock your Digital Badge. ");
     \u0275\u0275elementEnd()()();
-    \u0275\u0275elementStart(16, "div", 76)(17, "div", 77)(18, "div", 78)(19, "span", 79);
-    \u0275\u0275text(20, "Visitor Profile");
+    \u0275\u0275elementStart(16, "div", 76)(17, "div", 28)(18, "label", 77);
+    \u0275\u0275text(19, "Select Government ID Document *");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(21, "strong");
-    \u0275\u0275text(22);
-    \u0275\u0275elementEnd()();
-    \u0275\u0275template(23, RegisterComponent_div_39_div_23_Template, 5, 1, "div", 80)(24, RegisterComponent_div_39_div_24_Template, 7, 5, "div", 80);
-    \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(25, "div", 81);
-    \u0275\u0275element(26, "i", 82);
-    \u0275\u0275elementStart(27, "div")(28, "strong");
-    \u0275\u0275text(29, "How this works");
-    \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(30, "p");
-    \u0275\u0275text(31, "Clicking below redirects you securely via OAuth 2.0 to the dedicated DigiLocker platform. Once you authorize Aadhaar e-KYC consent there, you will return automatically to unlock your Digital Badge.");
-    \u0275\u0275elementEnd()()();
-    \u0275\u0275elementStart(32, "div", 83)(33, "label", 84)(34, "input", 85);
-    \u0275\u0275twoWayListener("ngModelChange", function RegisterComponent_div_39_Template_input_ngModelChange_34_listener($event) {
+    \u0275\u0275elementStart(20, "div", 78)(21, "button", 79);
+    \u0275\u0275listener("click", function RegisterComponent_div_39_Template_button_click_21_listener() {
       \u0275\u0275restoreView(_r6);
       const ctx_r0 = \u0275\u0275nextContext();
-      \u0275\u0275twoWayBindingSet(ctx_r0.digiLockerConsent, $event) || (ctx_r0.digiLockerConsent = $event);
+      return \u0275\u0275resetView(ctx_r0.selectGovtIdType("AADHAR"));
+    });
+    \u0275\u0275element(22, "i", 80);
+    \u0275\u0275elementStart(23, "div")(24, "strong");
+    \u0275\u0275text(25, "Aadhar Card");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(26, "small");
+    \u0275\u0275text(27, "12 digits (starts 2\u20139)");
+    \u0275\u0275elementEnd()()();
+    \u0275\u0275elementStart(28, "button", 79);
+    \u0275\u0275listener("click", function RegisterComponent_div_39_Template_button_click_28_listener() {
+      \u0275\u0275restoreView(_r6);
+      const ctx_r0 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r0.selectGovtIdType("PAN"));
+    });
+    \u0275\u0275element(29, "i", 81);
+    \u0275\u0275elementStart(30, "div")(31, "strong");
+    \u0275\u0275text(32, "PAN Card");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(33, "small");
+    \u0275\u0275text(34, "10 chars (ABCDE1234F)");
+    \u0275\u0275elementEnd()()();
+    \u0275\u0275elementStart(35, "button", 79);
+    \u0275\u0275listener("click", function RegisterComponent_div_39_Template_button_click_35_listener() {
+      \u0275\u0275restoreView(_r6);
+      const ctx_r0 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r0.selectGovtIdType("VOTER_ID"));
+    });
+    \u0275\u0275element(36, "i", 82);
+    \u0275\u0275elementStart(37, "div")(38, "strong");
+    \u0275\u0275text(39, "Voter ID (EPIC)");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(40, "small");
+    \u0275\u0275text(41, "10 chars (ABC1234567)");
+    \u0275\u0275elementEnd()()()()();
+    \u0275\u0275elementStart(42, "div", 28)(43, "label", 83);
+    \u0275\u0275text(44);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(45, "div", 30);
+    \u0275\u0275element(46, "i", 84);
+    \u0275\u0275elementStart(47, "input", 85);
+    \u0275\u0275twoWayListener("ngModelChange", function RegisterComponent_div_39_Template_input_ngModelChange_47_listener($event) {
+      \u0275\u0275restoreView(_r6);
+      const ctx_r0 = \u0275\u0275nextContext();
+      \u0275\u0275twoWayBindingSet(ctx_r0.govtIdNumber, $event) || (ctx_r0.govtIdNumber = $event);
+      return \u0275\u0275resetView($event);
+    });
+    \u0275\u0275listener("input", function RegisterComponent_div_39_Template_input_input_47_listener() {
+      \u0275\u0275restoreView(_r6);
+      const ctx_r0 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r0.onGovtIdInput());
+    });
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(48, "small", 86);
+    \u0275\u0275text(49);
+    \u0275\u0275elementEnd();
+    \u0275\u0275template(50, RegisterComponent_div_39_div_50_Template, 4, 1, "div", 87)(51, RegisterComponent_div_39_div_51_Template, 4, 1, "div", 88);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(52, "div", 89)(53, "label", 90)(54, "input", 91);
+    \u0275\u0275twoWayListener("ngModelChange", function RegisterComponent_div_39_Template_input_ngModelChange_54_listener($event) {
+      \u0275\u0275restoreView(_r6);
+      const ctx_r0 = \u0275\u0275nextContext();
+      \u0275\u0275twoWayBindingSet(ctx_r0.govtIdDeclaration, $event) || (ctx_r0.govtIdDeclaration = $event);
       return \u0275\u0275resetView($event);
     });
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(35, "span", 86);
-    \u0275\u0275text(36, " I agree to verify my identity on the official DigiLocker Partner platform and share masked Aadhaar e-KYC details with Enterprise VMS. ");
+    \u0275\u0275elementStart(55, "span", 92);
+    \u0275\u0275text(56, " I confirm that the selected Government ID number is authentic and matches my official ID card to present at reception if requested. ");
     \u0275\u0275elementEnd()()();
-    \u0275\u0275elementStart(37, "button", 87);
-    \u0275\u0275listener("click", function RegisterComponent_div_39_Template_button_click_37_listener() {
+    \u0275\u0275elementStart(57, "div", 44)(58, "button", 33);
+    \u0275\u0275listener("click", function RegisterComponent_div_39_Template_button_click_58_listener() {
       \u0275\u0275restoreView(_r6);
       const ctx_r0 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r0.verifyWithDigiLocker());
+      return \u0275\u0275resetView(ctx_r0.verifyGovtId());
     });
-    \u0275\u0275template(38, RegisterComponent_div_39_i_38_Template, 1, 0, "i", 34)(39, RegisterComponent_div_39_i_39_Template, 1, 0, "i", 88);
-    \u0275\u0275elementStart(40, "span");
-    \u0275\u0275text(41);
-    \u0275\u0275elementEnd();
-    \u0275\u0275template(42, RegisterComponent_div_39_i_42_Template, 1, 0, "i", 89);
-    \u0275\u0275elementEnd()()();
+    \u0275\u0275template(59, RegisterComponent_div_39_i_59_Template, 1, 0, "i", 34)(60, RegisterComponent_div_39_i_60_Template, 1, 0, "i", 45);
+    \u0275\u0275elementStart(61, "span");
+    \u0275\u0275text(62);
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(63, "button", 93);
+    \u0275\u0275listener("click", function RegisterComponent_div_39_Template_button_click_63_listener() {
+      \u0275\u0275restoreView(_r6);
+      const ctx_r0 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r0.backToVisitorDetails());
+    });
+    \u0275\u0275text(64, " Back ");
+    \u0275\u0275elementEnd()()()();
   }
   if (rf & 2) {
     const ctx_r0 = \u0275\u0275nextContext();
-    \u0275\u0275advance(22);
-    \u0275\u0275textInterpolate3("", ctx_r0.firstName, " ", ctx_r0.lastName, " (", ctx_r0.email, ")");
-    \u0275\u0275advance();
-    \u0275\u0275property("ngIf", ctx_r0.generatedPass);
-    \u0275\u0275advance();
-    \u0275\u0275property("ngIf", ctx_r0.partnerStatus);
-    \u0275\u0275advance(10);
-    \u0275\u0275twoWayProperty("ngModel", ctx_r0.digiLockerConsent);
+    \u0275\u0275advance(21);
+    \u0275\u0275classProp("selected", ctx_r0.selectedGovtIdType === "AADHAR");
+    \u0275\u0275advance(7);
+    \u0275\u0275classProp("selected", ctx_r0.selectedGovtIdType === "PAN");
+    \u0275\u0275advance(7);
+    \u0275\u0275classProp("selected", ctx_r0.selectedGovtIdType === "VOTER_ID");
+    \u0275\u0275advance(9);
+    \u0275\u0275textInterpolate1("", ctx_r0.getGovtIdInputLabel(), " *");
     \u0275\u0275advance(3);
-    \u0275\u0275property("disabled", ctx_r0.loading || !ctx_r0.digiLockerConsent);
+    \u0275\u0275classProp("input-valid", ctx_r0.govtIdNumber && ctx_r0.isValidGovtId())("input-invalid", ctx_r0.govtIdNumber && !ctx_r0.isValidGovtId());
+    \u0275\u0275property("maxlength", ctx_r0.getGovtIdMaxLength());
+    \u0275\u0275twoWayProperty("ngModel", ctx_r0.govtIdNumber);
+    \u0275\u0275property("placeholder", ctx_r0.getGovtIdPlaceholder())("disabled", ctx_r0.loading);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(ctx_r0.getGovtIdFormatHint());
+    \u0275\u0275advance();
+    \u0275\u0275property("ngIf", ctx_r0.govtIdNumber && !ctx_r0.isValidGovtId());
+    \u0275\u0275advance();
+    \u0275\u0275property("ngIf", ctx_r0.govtIdNumber && ctx_r0.isValidGovtId());
+    \u0275\u0275advance(3);
+    \u0275\u0275twoWayProperty("ngModel", ctx_r0.govtIdDeclaration);
+    \u0275\u0275advance(4);
+    \u0275\u0275property("disabled", ctx_r0.loading || !ctx_r0.govtIdDeclaration || !ctx_r0.isValidGovtId());
     \u0275\u0275advance();
     \u0275\u0275property("ngIf", ctx_r0.loading);
     \u0275\u0275advance();
     \u0275\u0275property("ngIf", !ctx_r0.loading);
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate(ctx_r0.loading ? "Redirecting to DigiLocker Platform..." : "Verify with DigiLocker");
+    \u0275\u0275textInterpolate(ctx_r0.loading ? "Verifying ID & Generating Badge..." : "Verify ID & Issue Digital Badge");
     \u0275\u0275advance();
-    \u0275\u0275property("ngIf", !ctx_r0.loading);
+    \u0275\u0275property("disabled", ctx_r0.loading);
   }
 }
 function RegisterComponent_div_40_img_14_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "img", 124);
+    \u0275\u0275element(0, "img", 129);
   }
   if (rf & 2) {
     const ctx_r0 = \u0275\u0275nextContext(2);
     \u0275\u0275property("src", ctx_r0.generatedPass.qrCodeBase64, \u0275\u0275sanitizeUrl);
   }
 }
-function RegisterComponent_div_40_button_71_Template(rf, ctx) {
+function RegisterComponent_div_40_ng_container_36_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementContainerStart(0);
+    \u0275\u0275text(1);
+    \u0275\u0275elementContainerEnd();
+  }
+  if (rf & 2) {
+    const ctx_r0 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" (", ctx_r0.generatedPass.hostDesignation, ")");
+  }
+}
+function RegisterComponent_div_40_ng_container_53_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementContainerStart(0);
+    \u0275\u0275text(1);
+    \u0275\u0275pipe(2, "date");
+    \u0275\u0275elementContainerEnd();
+  }
+  if (rf & 2) {
+    const ctx_r0 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" \u2022 ", \u0275\u0275pipeBind2(2, 1, ctx_r0.generatedPass.createdAt, "hh:mm a"), "");
+  }
+}
+function RegisterComponent_div_40_button_79_Template(rf, ctx) {
   if (rf & 1) {
     const _r8 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "button", 125);
-    \u0275\u0275listener("click", function RegisterComponent_div_40_button_71_Template_button_click_0_listener() {
+    \u0275\u0275elementStart(0, "button", 130);
+    \u0275\u0275listener("click", function RegisterComponent_div_40_button_79_Template_button_click_0_listener() {
       \u0275\u0275restoreView(_r8);
       const ctx_r0 = \u0275\u0275nextContext(2);
       return \u0275\u0275resetView(ctx_r0.goToAdminScanner());
     });
-    \u0275\u0275element(1, "i", 126);
+    \u0275\u0275element(1, "i", 131);
     \u0275\u0275text(2, " Open Reception Scanner to Check In ");
     \u0275\u0275elementEnd();
   }
@@ -45980,92 +46048,101 @@ function RegisterComponent_div_40_button_71_Template(rf, ctx) {
 function RegisterComponent_div_40_Template(rf, ctx) {
   if (rf & 1) {
     const _r7 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 93)(1, "div", 94)(2, "div", 95)(3, "div", 96);
-    \u0275\u0275element(4, "i", 97);
+    \u0275\u0275elementStart(0, "div", 98)(1, "div", 99)(2, "div", 100)(3, "div", 101);
+    \u0275\u0275element(4, "i", 102);
     \u0275\u0275elementStart(5, "span");
     \u0275\u0275text(6, "ENTERPRISE VISITOR PASS");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(7, "div", 98)(8, "span", 99);
-    \u0275\u0275element(9, "i", 100);
+    \u0275\u0275elementStart(7, "div", 103)(8, "span", 104);
+    \u0275\u0275element(9, "i", 105);
     \u0275\u0275text(10, " APPROVED PASS ");
     \u0275\u0275elementEnd()()();
-    \u0275\u0275elementStart(11, "div", 101)(12, "div", 102)(13, "div", 103);
-    \u0275\u0275template(14, RegisterComponent_div_40_img_14_Template, 1, 1, "img", 104);
-    \u0275\u0275elementStart(15, "div", 105);
+    \u0275\u0275elementStart(11, "div", 106)(12, "div", 107)(13, "div", 108);
+    \u0275\u0275template(14, RegisterComponent_div_40_img_14_Template, 1, 1, "img", 109);
+    \u0275\u0275elementStart(15, "div", 110);
     \u0275\u0275text(16, "Present this QR Code at Reception");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(17, "div", 106);
+    \u0275\u0275elementStart(17, "div", 111);
     \u0275\u0275text(18);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(19, "div", 107)(20, "div", 108);
-    \u0275\u0275element(21, "i", 109);
+    \u0275\u0275elementStart(19, "div", 112)(20, "div", 113);
+    \u0275\u0275element(21, "i", 114);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(22, "h2", 110);
+    \u0275\u0275elementStart(22, "h2", 115);
     \u0275\u0275text(23);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(24, "div", 111);
+    \u0275\u0275elementStart(24, "div", 116);
     \u0275\u0275text(25);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(26, "div", 112);
-    \u0275\u0275element(27, "i", 113);
+    \u0275\u0275elementStart(26, "div", 117);
+    \u0275\u0275element(27, "i", 118);
     \u0275\u0275elementStart(28, "span");
-    \u0275\u0275text(29, "DigiLocker Aadhaar e-KYC Verified");
+    \u0275\u0275text(29);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(30, "div", 114)(31, "div", 115)(32, "span", 116);
+    \u0275\u0275elementStart(30, "div", 119)(31, "div", 120)(32, "span", 121);
     \u0275\u0275text(33, "Host:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(34, "span", 117);
+    \u0275\u0275elementStart(34, "span", 122);
     \u0275\u0275text(35);
+    \u0275\u0275template(36, RegisterComponent_div_40_ng_container_36_Template, 2, 1, "ng-container", 10);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(36, "div", 115)(37, "span", 116);
-    \u0275\u0275text(38, "Purpose:");
+    \u0275\u0275elementStart(37, "div", 120)(38, "span", 121);
+    \u0275\u0275text(39, "Host Location:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(39, "span", 117);
-    \u0275\u0275text(40);
+    \u0275\u0275elementStart(40, "span", 122);
+    \u0275\u0275text(41);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(41, "div", 115)(42, "span", 116);
-    \u0275\u0275text(43, "Visit Date:");
+    \u0275\u0275elementStart(42, "div", 120)(43, "span", 121);
+    \u0275\u0275text(44, "Purpose:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(44, "span", 117);
-    \u0275\u0275text(45);
+    \u0275\u0275elementStart(45, "span", 122);
+    \u0275\u0275text(46);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(46, "div", 115)(47, "span", 116);
-    \u0275\u0275text(48, "Email:");
+    \u0275\u0275elementStart(47, "div", 120)(48, "span", 121);
+    \u0275\u0275text(49, "Visited Date:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(49, "span", 117);
-    \u0275\u0275text(50);
+    \u0275\u0275elementStart(50, "span", 122);
+    \u0275\u0275text(51);
+    \u0275\u0275pipe(52, "date");
+    \u0275\u0275template(53, RegisterComponent_div_40_ng_container_53_Template, 3, 4, "ng-container", 10);
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(54, "div", 120)(55, "span", 121);
+    \u0275\u0275text(56, "Email:");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(57, "span", 122);
+    \u0275\u0275text(58);
     \u0275\u0275elementEnd()()()()()();
-    \u0275\u0275elementStart(51, "div", 118)(52, "span");
-    \u0275\u0275text(53, "Security Terminal: Main Gate");
+    \u0275\u0275elementStart(59, "div", 123)(60, "span");
+    \u0275\u0275text(61, "Security Terminal: Main Gate");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(54, "span");
-    \u0275\u0275text(55, "\u2022");
+    \u0275\u0275elementStart(62, "span");
+    \u0275\u0275text(63, "\u2022");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(56, "span");
-    \u0275\u0275text(57, "Encrypted Identity Token");
+    \u0275\u0275elementStart(64, "span");
+    \u0275\u0275text(65, "Encrypted Identity Token");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(58, "span");
-    \u0275\u0275text(59, "\u2022");
+    \u0275\u0275elementStart(66, "span");
+    \u0275\u0275text(67, "\u2022");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(60, "span");
-    \u0275\u0275text(61, "Valid Today");
+    \u0275\u0275elementStart(68, "span");
+    \u0275\u0275text(69, "Valid Today");
     \u0275\u0275elementEnd()()();
-    \u0275\u0275elementStart(62, "div", 119)(63, "h3");
-    \u0275\u0275text(64, "Visitor Registration Complete!");
+    \u0275\u0275elementStart(70, "div", 124)(71, "h3");
+    \u0275\u0275text(72, "Visitor Registration Complete!");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(65, "p", 24);
-    \u0275\u0275text(66, " Your pass has been recorded in the database. Scan this pass at the reception desk to check in. ");
+    \u0275\u0275elementStart(73, "p", 24);
+    \u0275\u0275text(74, " Your pass has been recorded in the database. Scan this pass at the reception desk to check in. ");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(67, "div", 120)(68, "button", 121);
-    \u0275\u0275listener("click", function RegisterComponent_div_40_Template_button_click_68_listener() {
+    \u0275\u0275elementStart(75, "div", 125)(76, "button", 126);
+    \u0275\u0275listener("click", function RegisterComponent_div_40_Template_button_click_76_listener() {
       \u0275\u0275restoreView(_r7);
       const ctx_r0 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r0.printBadge());
     });
-    \u0275\u0275element(69, "i", 122);
-    \u0275\u0275text(70, " Print Badge ");
+    \u0275\u0275element(77, "i", 127);
+    \u0275\u0275text(78, " Print Badge ");
     \u0275\u0275elementEnd();
-    \u0275\u0275template(71, RegisterComponent_div_40_button_71_Template, 3, 0, "button", 123);
+    \u0275\u0275template(79, RegisterComponent_div_40_button_79_Template, 3, 0, "button", 128);
     \u0275\u0275elementEnd()()();
   }
   if (rf & 2) {
@@ -46078,12 +46155,20 @@ function RegisterComponent_div_40_Template(rf, ctx) {
     \u0275\u0275textInterpolate(ctx_r0.generatedPass.visitorName);
     \u0275\u0275advance(2);
     \u0275\u0275textInterpolate(ctx_r0.generatedPass.company || "External Visitor");
-    \u0275\u0275advance(10);
-    \u0275\u0275textInterpolate2("", ctx_r0.generatedPass.hostName, " (", ctx_r0.generatedPass.hostDepartment, ")");
+    \u0275\u0275advance(4);
+    \u0275\u0275textInterpolate2("Govt. ID Verified (", ctx_r0.getGovtIdLabel(ctx_r0.generatedPass.govtIdType), ": ", ctx_r0.generatedPass.govtIdMasked, ")");
+    \u0275\u0275advance(6);
+    \u0275\u0275textInterpolate(ctx_r0.generatedPass.hostName);
+    \u0275\u0275advance();
+    \u0275\u0275property("ngIf", ctx_r0.generatedPass.hostDesignation);
+    \u0275\u0275advance(5);
+    \u0275\u0275textInterpolate(ctx_r0.generatedPass.hostCabin || ctx_r0.generatedPass.hostDepartment || "Main Reception");
     \u0275\u0275advance(5);
     \u0275\u0275textInterpolate(ctx_r0.generatedPass.purpose);
     \u0275\u0275advance(5);
-    \u0275\u0275textInterpolate(ctx_r0.generatedPass.visitDate);
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(52, 14, ctx_r0.generatedPass.visitDate, "dd MMM yyyy"));
+    \u0275\u0275advance(2);
+    \u0275\u0275property("ngIf", ctx_r0.generatedPass.createdAt);
     \u0275\u0275advance(5);
     \u0275\u0275textInterpolate(ctx_r0.generatedPass.visitorEmail);
     \u0275\u0275advance(21);
@@ -46091,16 +46176,14 @@ function RegisterComponent_div_40_Template(rf, ctx) {
   }
 }
 var RegisterComponent = class _RegisterComponent {
-  constructor(authService, visitorService, router, route) {
+  constructor(authService, visitorService, router) {
     this.authService = authService;
     this.visitorService = visitorService;
     this.router = router;
-    this.route = route;
   }
   authService;
   visitorService;
   router;
-  route;
   currentStep = 1;
   loading = false;
   statusMessage = "";
@@ -46118,82 +46201,14 @@ var RegisterComponent = class _RegisterComponent {
   purpose = "Enterprise Business Meeting";
   selectedHostId = null;
   availableHosts = [];
-  // Step 3: DigiLocker Partner KYC
-  digiLockerConsent = true;
-  partnerStatus = null;
+  // Step 3: Government ID Verification
+  selectedGovtIdType = "AADHAR";
+  govtIdNumber = "";
+  govtIdDeclaration = true;
   // Step 4: Digital Badge
   generatedPass = null;
   ngOnInit() {
     this.loadHosts();
-    this.loadPartnerStatus();
-    this.handleDigiLockerReturnParams();
-  }
-  loadPartnerStatus() {
-    this.authService.getDigiLockerPartnerStatus().subscribe({
-      next: (res) => {
-        if (res.success) {
-          this.partnerStatus = res.data;
-        }
-      },
-      error: () => {
-      }
-    });
-  }
-  handleDigiLockerReturnParams() {
-    this.route.queryParams.subscribe((params) => {
-      const kycState = params["kyc"];
-      const kycError = params["kycError"];
-      const paramPassCode = params["passCode"];
-      let pending = null;
-      try {
-        const raw = sessionStorage.getItem("vms_dl_pending");
-        if (raw)
-          pending = JSON.parse(raw);
-      } catch {
-      }
-      if (kycState === "verified") {
-        const passCode = paramPassCode || pending?.passCode;
-        sessionStorage.removeItem("vms_dl_pending");
-        if (passCode) {
-          this.loading = true;
-          this.visitorService.getPassByCode(passCode).subscribe({
-            next: (res) => {
-              this.loading = false;
-              this.isError = false;
-              this.generatedPass = res.data;
-              if (this.generatedPass) {
-                this.generatedPass.aadhaarVerified = true;
-              }
-              this.statusMessage = "Aadhaar successfully verified via DigiLocker Partner KYC!";
-              this.currentStep = 4;
-            },
-            error: () => {
-              this.loading = false;
-              this.statusMessage = "DigiLocker KYC verified, but failed to load pass details.";
-            }
-          });
-        }
-      } else if (kycError) {
-        this.isError = true;
-        this.statusMessage = kycError;
-        if (pending) {
-          this.email = pending.email || this.email;
-          this.firstName = pending.firstName || this.firstName;
-          this.lastName = pending.lastName || this.lastName;
-          if (pending.passCode) {
-            this.visitorService.getPassByCode(pending.passCode).subscribe({
-              next: (res) => {
-                if (res.success)
-                  this.generatedPass = res.data;
-              },
-              error: () => {
-              }
-            });
-          }
-        }
-        this.currentStep = 3;
-      }
-    });
   }
   loadHosts() {
     this.visitorService.getHosts().subscribe({
@@ -46268,10 +46283,10 @@ var RegisterComponent = class _RegisterComponent {
       hostId: this.selectedHostId
     };
     this.authService.completeProfile(payload).subscribe({
-      next: (res) => {
+      next: () => {
         this.loading = false;
         this.isError = false;
-        this.generatedPass = res.data;
+        this.statusMessage = "Visitor details saved. Select and enter a valid Government ID to generate your Digital Badge.";
         this.currentStep = 3;
       },
       error: (err) => {
@@ -46281,36 +46296,121 @@ var RegisterComponent = class _RegisterComponent {
       }
     });
   }
-  verifyWithDigiLocker() {
-    if (!this.digiLockerConsent || !this.email)
+  selectGovtIdType(type) {
+    this.selectedGovtIdType = type;
+    this.govtIdNumber = "";
+    this.statusMessage = "";
+    this.isError = false;
+  }
+  onGovtIdInput() {
+    if (this.selectedGovtIdType === "AADHAR") {
+      let clean = this.govtIdNumber.replace(/[^0-9]/g, "");
+      if (clean.length > 12)
+        clean = clean.substring(0, 12);
+      const parts = [];
+      for (let i = 0; i < clean.length; i += 4) {
+        parts.push(clean.substring(i, i + 4));
+      }
+      this.govtIdNumber = parts.join(" ");
+    } else {
+      let clean = this.govtIdNumber.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (clean.length > 10)
+        clean = clean.substring(0, 10);
+      this.govtIdNumber = clean;
+    }
+  }
+  isValidGovtId() {
+    if (!this.govtIdNumber)
+      return false;
+    if (this.selectedGovtIdType === "AADHAR") {
+      const clean = this.govtIdNumber.replace(/[\s-]+/g, "");
+      return /^[2-9][0-9]{11}$/.test(clean) && !/^(\d)\1{11}$/.test(clean);
+    }
+    if (this.selectedGovtIdType === "PAN") {
+      const clean = this.govtIdNumber.trim().toUpperCase().replace(/\s+/g, "");
+      return /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(clean);
+    }
+    if (this.selectedGovtIdType === "VOTER_ID") {
+      const clean = this.govtIdNumber.trim().toUpperCase().replace(/[\s-]+/g, "");
+      return /^[A-Z]{3}[0-9]{7}$/.test(clean);
+    }
+    return false;
+  }
+  getGovtIdInputLabel() {
+    if (this.selectedGovtIdType === "AADHAR")
+      return "12-Digit Aadhar Card Number";
+    if (this.selectedGovtIdType === "PAN")
+      return "10-Character PAN Card Number";
+    return "10-Character Voter ID (EPIC) Number";
+  }
+  getGovtIdMaxLength() {
+    return this.selectedGovtIdType === "AADHAR" ? 14 : 10;
+  }
+  getGovtIdPlaceholder() {
+    if (this.selectedGovtIdType === "AADHAR")
+      return "5432 9876 1234";
+    if (this.selectedGovtIdType === "PAN")
+      return "ABCDE1234F";
+    return "ABC1234567";
+  }
+  getGovtIdFormatHint() {
+    if (this.selectedGovtIdType === "AADHAR") {
+      return "Valid format: 12 numeric digits starting with 2\u20139 (e.g. 5432 9876 1234).";
+    }
+    if (this.selectedGovtIdType === "PAN") {
+      return "Valid format: 5 uppercase letters + 4 digits + 1 letter (e.g. ABCDE1234F).";
+    }
+    return "Valid format: 3 uppercase letters + 7 digits (e.g. ABC1234567).";
+  }
+  getGovtIdErrorText() {
+    if (this.selectedGovtIdType === "AADHAR") {
+      return "Invalid Aadhar format: must be 12 digits starting with 2\u20139 (cannot get Digital Badge without valid ID).";
+    }
+    if (this.selectedGovtIdType === "PAN") {
+      return "Invalid PAN format: must match AAAAA9999A (cannot get Digital Badge without valid ID).";
+    }
+    return "Invalid Voter ID format: must match AAA9999999 (cannot get Digital Badge without valid ID).";
+  }
+  getGovtIdLabel(idType) {
+    if (idType === "PAN")
+      return "PAN Card";
+    if (idType === "VOTER_ID")
+      return "Voter ID";
+    return "Aadhar Card";
+  }
+  backToVisitorDetails() {
+    this.statusMessage = "";
+    this.isError = false;
+    this.currentStep = 2;
+  }
+  verifyGovtId() {
+    if (!this.selectedHostId || !this.govtIdDeclaration)
       return;
+    if (!this.isValidGovtId()) {
+      this.isError = true;
+      this.statusMessage = this.getGovtIdErrorText();
+      return;
+    }
     this.loading = true;
     this.statusMessage = "";
-    try {
-      sessionStorage.setItem("vms_dl_pending", JSON.stringify({
-        email: this.email,
-        passCode: this.generatedPass?.passCode || "",
-        firstName: this.firstName,
-        lastName: this.lastName
-      }));
-    } catch {
-    }
-    const callbackUri = window.location.origin + "/digilocker/callback";
-    this.authService.createDigiLockerPartnerSession(this.email, this.generatedPass?.passCode, callbackUri).subscribe({
+    this.authService.verifyGovtId({
+      email: this.email,
+      idType: this.selectedGovtIdType,
+      idNumber: this.govtIdNumber,
+      hostId: this.selectedHostId,
+      purpose: this.purpose
+    }).subscribe({
       next: (res) => {
         this.loading = false;
         this.isError = false;
-        if (res.data?.authorizationUrl) {
-          window.location.href = res.data.authorizationUrl;
-        } else {
-          this.isError = true;
-          this.statusMessage = "DigiLocker authorization URL was not returned by Partner API.";
-        }
+        this.generatedPass = res.data;
+        this.statusMessage = "Government ID verified and Digital Visitor Badge generated!";
+        this.currentStep = 4;
       },
       error: (err) => {
         this.loading = false;
         this.isError = true;
-        this.statusMessage = err.error?.message || "Failed to initiate Verify with DigiLocker Partner session";
+        this.statusMessage = err.error?.message || "Government ID verification failed. Please enter a valid ID format.";
       }
     });
   }
@@ -46321,9 +46421,9 @@ var RegisterComponent = class _RegisterComponent {
     this.router.navigate(["/admin"], { queryParams: { autoScan: this.generatedPass?.passCode } });
   }
   static \u0275fac = function RegisterComponent_Factory(__ngFactoryType__) {
-    return new (__ngFactoryType__ || _RegisterComponent)(\u0275\u0275directiveInject(AuthService), \u0275\u0275directiveInject(VisitorService), \u0275\u0275directiveInject(Router), \u0275\u0275directiveInject(ActivatedRoute));
+    return new (__ngFactoryType__ || _RegisterComponent)(\u0275\u0275directiveInject(AuthService), \u0275\u0275directiveInject(VisitorService), \u0275\u0275directiveInject(Router));
   };
-  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _RegisterComponent, selectors: [["app-register"]], decls: 41, vars: 33, consts: [[1, "register-page"], [1, "register-container"], [1, "page-header", "text-center"], [1, "header-pill"], [1, "page-title"], [1, "page-desc"], [1, "stepper-bar"], [1, "step-item"], [1, "step-circle"], ["class", "ri-check-line", 4, "ngIf"], [4, "ngIf"], [1, "step-label"], [1, "step-line"], [1, "ri-qr-code-line"], ["class", "alert-box", 3, "ngClass", 4, "ngIf"], ["class", "card-modern step-card fade-in", 4, "ngIf"], ["class", "badge-success-layout fade-in", 4, "ngIf"], [1, "ri-check-line"], [1, "alert-box", 3, "ngClass"], [1, "alert-content"], [1, "card-modern", "step-card", "fade-in"], [1, "card-head"], [1, "icon-circle"], [1, "ri-mail-send-line"], [1, "text-muted"], ["class", "form-section", 4, "ngIf"], ["class", "form-section fade-in", 4, "ngIf"], [1, "form-section"], [1, "form-group"], ["for", "reg-email", 1, "form-label"], [1, "input-with-icon"], [1, "ri-at-line", "input-icon"], ["id", "reg-email", "type", "email", "placeholder", "e.g. rahul.sharma@example.com", 1, "form-input", 3, "ngModelChange", "ngModel", "disabled"], [1, "btn", "btn-primary", "btn-block", 3, "click", "disabled"], ["class", "ri-loader-4-line ri-spin", 4, "ngIf"], ["class", "ri-send-plane-fill", 4, "ngIf"], [1, "ri-loader-4-line", "ri-spin"], [1, "ri-send-plane-fill"], [1, "form-section", "fade-in"], [1, "verified-email-chip"], [1, "ri-mail-check-line"], [1, "btn-link", 3, "click"], ["for", "otp-input", 1, "form-label"], ["id", "otp-input", "type", "text", "maxlength", "6", "placeholder", "Enter Code", 1, "form-input", "otp-input-field", 3, "ngModelChange", "ngModel", "disabled"], [1, "action-buttons"], ["class", "ri-shield-check-line", 4, "ngIf"], [1, "btn", "btn-secondary", 3, "click", "disabled"], [1, "ri-refresh-line"], [1, "ri-shield-check-line"], [1, "ri-profile-line"], [1, "form-grid"], ["for", "v-fname", 1, "form-label"], ["id", "v-fname", "type", "text", "placeholder", "First Name", 1, "form-input", 3, "ngModelChange", "ngModel"], ["for", "v-lname", 1, "form-label"], ["id", "v-lname", "type", "text", "placeholder", "Last Name", 1, "form-input", 3, "ngModelChange", "ngModel"], ["for", "v-phone", 1, "form-label"], ["id", "v-phone", "type", "tel", "placeholder", "+91 9876543210", 1, "form-input", 3, "ngModelChange", "ngModel"], ["for", "v-company", 1, "form-label"], ["id", "v-company", "type", "text", "placeholder", "e.g. Acme Tech Solutions", 1, "form-input", 3, "ngModelChange", "ngModel"], [1, "form-group", "full-width"], ["for", "v-host", 1, "form-label"], ["id", "v-host", 1, "form-select", 3, "ngModelChange", "ngModel"], ["disabled", "", "selected", "", 3, "ngValue"], [3, "ngValue", 4, "ngFor", "ngForOf"], ["for", "v-purpose", 1, "form-label"], ["id", "v-purpose", "type", "text", "placeholder", "e.g., Strategic Partnership Review, Product Demo, or Interview", 1, "form-input", 3, "ngModelChange", "ngModel"], [1, "action-buttons-right"], [1, "btn", "btn-primary", 3, "click", "disabled"], ["class", "ri-arrow-right-line", 4, "ngIf"], [3, "ngValue"], [1, "ri-arrow-right-line"], [1, "digilocker-badge-header"], [1, "digilocker-logo-box"], [1, "ri-fingerprint-line"], [1, "uidai-pill"], [1, "ri-shield-check-fill"], [1, "digilocker-content"], [1, "partner-summary-box"], [1, "partner-row"], [1, "p-label"], ["class", "partner-row", 4, "ngIf"], [1, "dl-platform-info"], [1, "ri-external-link-line"], [1, "consent-box"], [1, "checkbox-container"], ["type", "checkbox", 3, "ngModelChange", "ngModel"], [1, "checkbox-label"], [1, "btn", "btn-digilocker", "btn-block", 3, "click", "disabled"], ["class", "ri-fingerprint-line", 4, "ngIf"], ["class", "ri-arrow-right-up-line", 4, "ngIf"], [1, "partner-chip"], [1, "ri-key-2-line"], [1, "ri-arrow-right-up-line"], [1, "badge-success-layout", "fade-in"], [1, "badge-card-wrapper", "card-modern", "printable-badge-area"], [1, "badge-header"], [1, "badge-org"], [1, "ri-shield-star-line"], [1, "badge-status-chip"], [1, "badge", "badge-approved"], [1, "ri-check-double-line"], [1, "badge-body"], [1, "badge-photo-and-qr"], [1, "qr-container"], ["alt", "Visitor QR Code", "class", "qr-image", 3, "src", 4, "ngIf"], [1, "qr-subtext"], [1, "pass-code-tag"], [1, "visitor-details-box"], [1, "visitor-avatar-large"], [1, "ri-user-smile-line"], [1, "visitor-fullname"], [1, "visitor-org"], [1, "kyc-verified-ribbon"], [1, "ri-verified-badge-fill"], [1, "details-list"], [1, "detail-row"], [1, "detail-title"], [1, "detail-val"], [1, "badge-footer"], [1, "actions-toolbar", "card-modern", "no-print"], [1, "toolbar-buttons"], [1, "btn", "btn-secondary", 3, "click"], [1, "ri-printer-line"], ["class", "btn btn-primary", 3, "click", 4, "ngIf"], ["alt", "Visitor QR Code", 1, "qr-image", 3, "src"], [1, "btn", "btn-primary", 3, "click"], [1, "ri-qr-scan-2-line"]], template: function RegisterComponent_Template(rf, ctx) {
+  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _RegisterComponent, selectors: [["app-register"]], decls: 41, vars: 33, consts: [[1, "register-page"], [1, "register-container"], [1, "page-header", "text-center"], [1, "header-pill"], [1, "page-title"], [1, "page-desc"], [1, "stepper-bar"], [1, "step-item"], [1, "step-circle"], ["class", "ri-check-line", 4, "ngIf"], [4, "ngIf"], [1, "step-label"], [1, "step-line"], [1, "ri-qr-code-line"], ["class", "alert-box", 3, "ngClass", 4, "ngIf"], ["class", "card-modern step-card fade-in", 4, "ngIf"], ["class", "badge-success-layout fade-in", 4, "ngIf"], [1, "ri-check-line"], [1, "alert-box", 3, "ngClass"], [1, "alert-content"], [1, "card-modern", "step-card", "fade-in"], [1, "card-head"], [1, "icon-circle"], [1, "ri-mail-send-line"], [1, "text-muted"], ["class", "form-section", 4, "ngIf"], ["class", "form-section fade-in", 4, "ngIf"], [1, "form-section"], [1, "form-group"], ["for", "reg-email", 1, "form-label"], [1, "input-with-icon"], [1, "ri-at-line", "input-icon"], ["id", "reg-email", "type", "email", "placeholder", "e.g. rahul.sharma@example.com", 1, "form-input", 3, "ngModelChange", "ngModel", "disabled"], [1, "btn", "btn-primary", "btn-block", 3, "click", "disabled"], ["class", "ri-loader-4-line ri-spin", 4, "ngIf"], ["class", "ri-send-plane-fill", 4, "ngIf"], [1, "ri-loader-4-line", "ri-spin"], [1, "ri-send-plane-fill"], [1, "form-section", "fade-in"], [1, "verified-email-chip"], [1, "ri-mail-check-line"], [1, "btn-link", 3, "click"], ["for", "otp-input", 1, "form-label"], ["id", "otp-input", "type", "text", "maxlength", "6", "placeholder", "Enter Code", 1, "form-input", "otp-input-field", 3, "ngModelChange", "ngModel", "disabled"], [1, "action-buttons"], ["class", "ri-shield-check-line", 4, "ngIf"], [1, "btn", "btn-secondary", 3, "click", "disabled"], [1, "ri-refresh-line"], [1, "ri-shield-check-line"], [1, "ri-profile-line"], [1, "form-grid"], ["for", "v-fname", 1, "form-label"], ["id", "v-fname", "type", "text", "placeholder", "First Name", 1, "form-input", 3, "ngModelChange", "ngModel"], ["for", "v-lname", 1, "form-label"], ["id", "v-lname", "type", "text", "placeholder", "Last Name", 1, "form-input", 3, "ngModelChange", "ngModel"], ["for", "v-phone", 1, "form-label"], ["id", "v-phone", "type", "tel", "placeholder", "+91 9876543210", 1, "form-input", 3, "ngModelChange", "ngModel"], ["for", "v-company", 1, "form-label"], ["id", "v-company", "type", "text", "placeholder", "e.g. Acme Tech Solutions", 1, "form-input", 3, "ngModelChange", "ngModel"], [1, "form-group", "full-width"], ["for", "v-host", 1, "form-label"], ["id", "v-host", 1, "form-select", 3, "ngModelChange", "ngModel"], ["disabled", "", "selected", "", 3, "ngValue"], [3, "ngValue", 4, "ngFor", "ngForOf"], ["for", "v-purpose", 1, "form-label"], ["id", "v-purpose", "type", "text", "placeholder", "e.g., Strategic Partnership Review, Product Demo, or Interview", 1, "form-input", 3, "ngModelChange", "ngModel"], [1, "action-buttons-right"], [1, "btn", "btn-primary", 3, "click", "disabled"], ["class", "ri-arrow-right-line", 4, "ngIf"], [3, "ngValue"], [1, "ri-arrow-right-line"], [1, "govt-id-badge-header"], [1, "govt-id-logo-box"], [1, "ri-id-card-line"], [1, "uidai-pill"], [1, "ri-shield-check-fill"], [1, "govt-id-content"], [1, "form-label"], [1, "govt-id-grid"], ["type", "button", 1, "govt-id-option", 3, "click"], [1, "ri-fingerprint-line"], [1, "ri-bank-card-line"], [1, "ri-government-line"], ["for", "govt-id-input", 1, "form-label"], [1, "ri-id-card-line", "input-icon"], ["id", "govt-id-input", "type", "text", 1, "form-input", "id-number-field", 3, "ngModelChange", "input", "maxlength", "ngModel", "placeholder", "disabled"], [1, "helper-text"], ["class", "format-feedback error", 4, "ngIf"], ["class", "format-feedback valid", 4, "ngIf"], [1, "consent-box"], [1, "checkbox-container"], ["type", "checkbox", 3, "ngModelChange", "ngModel"], [1, "checkbox-label"], ["type", "button", 1, "btn", "btn-secondary", 3, "click", "disabled"], [1, "format-feedback", "error"], [1, "ri-close-circle-line"], [1, "format-feedback", "valid"], [1, "ri-checkbox-circle-line"], [1, "badge-success-layout", "fade-in"], [1, "badge-card-wrapper", "card-modern", "printable-badge-area"], [1, "badge-header"], [1, "badge-org"], [1, "ri-shield-star-line"], [1, "badge-status-chip"], [1, "badge", "badge-approved"], [1, "ri-check-double-line"], [1, "badge-body"], [1, "badge-photo-and-qr"], [1, "qr-container"], ["alt", "Visitor QR Code", "class", "qr-image", 3, "src", 4, "ngIf"], [1, "qr-subtext"], [1, "pass-code-tag"], [1, "visitor-details-box"], [1, "visitor-avatar-large"], [1, "ri-user-smile-line"], [1, "visitor-fullname"], [1, "visitor-org"], [1, "kyc-verified-ribbon"], [1, "ri-verified-badge-fill"], [1, "details-list"], [1, "detail-row"], [1, "detail-title"], [1, "detail-val"], [1, "badge-footer"], [1, "actions-toolbar", "card-modern", "no-print"], [1, "toolbar-buttons"], [1, "btn", "btn-secondary", 3, "click"], [1, "ri-printer-line"], ["class", "btn btn-primary", 3, "click", 4, "ngIf"], ["alt", "Visitor QR Code", 1, "qr-image", 3, "src"], [1, "btn", "btn-primary", 3, "click"], [1, "ri-qr-scan-2-line"]], template: function RegisterComponent_Template(rf, ctx) {
     if (rf & 1) {
       \u0275\u0275elementStart(0, "div", 0)(1, "div", 1)(2, "div", 2)(3, "div", 3);
       \u0275\u0275text(4, "Visitor Check-In Portal");
@@ -46332,7 +46432,7 @@ var RegisterComponent = class _RegisterComponent {
       \u0275\u0275text(6, "Digital Visitor Registration");
       \u0275\u0275elementEnd();
       \u0275\u0275elementStart(7, "p", 5);
-      \u0275\u0275text(8, " Complete email verification, visitor details, and instant DigiLocker Aadhaar e-KYC to generate your QR pass. ");
+      \u0275\u0275text(8, " Complete email verification, visitor details, and Government ID verification (Aadhar, PAN, or Voter ID) to generate your QR pass. ");
       \u0275\u0275elementEnd()();
       \u0275\u0275elementStart(9, "div", 6)(10, "div", 7)(11, "div", 8);
       \u0275\u0275template(12, RegisterComponent_i_12_Template, 1, 0, "i", 9)(13, RegisterComponent_span_13_Template, 2, 0, "span", 10);
@@ -46352,7 +46452,7 @@ var RegisterComponent = class _RegisterComponent {
       \u0275\u0275template(26, RegisterComponent_i_26_Template, 1, 0, "i", 9)(27, RegisterComponent_span_27_Template, 2, 0, "span", 10);
       \u0275\u0275elementEnd();
       \u0275\u0275elementStart(28, "span", 11);
-      \u0275\u0275text(29, "DigiLocker KYC");
+      \u0275\u0275text(29, "Government ID");
       \u0275\u0275elementEnd()();
       \u0275\u0275element(30, "div", 12);
       \u0275\u0275elementStart(31, "div", 7)(32, "div", 8);
@@ -46361,7 +46461,7 @@ var RegisterComponent = class _RegisterComponent {
       \u0275\u0275elementStart(34, "span", 11);
       \u0275\u0275text(35, "Digital Badge");
       \u0275\u0275elementEnd()()();
-      \u0275\u0275template(36, RegisterComponent_div_36_Template, 5, 4, "div", 14)(37, RegisterComponent_div_37_Template, 11, 2, "div", 15)(38, RegisterComponent_div_38_Template, 43, 11, "div", 15)(39, RegisterComponent_div_39_Template, 43, 11, "div", 15)(40, RegisterComponent_div_40_Template, 72, 10, "div", 16);
+      \u0275\u0275template(36, RegisterComponent_div_36_Template, 5, 4, "div", 14)(37, RegisterComponent_div_37_Template, 11, 2, "div", 15)(38, RegisterComponent_div_38_Template, 43, 11, "div", 15)(39, RegisterComponent_div_39_Template, 65, 24, "div", 15)(40, RegisterComponent_div_40_Template, 80, 17, "div", 16);
       \u0275\u0275elementEnd()();
     }
     if (rf & 2) {
@@ -46402,7 +46502,7 @@ var RegisterComponent = class _RegisterComponent {
       \u0275\u0275advance();
       \u0275\u0275property("ngIf", ctx.currentStep === 4 && ctx.generatedPass);
     }
-  }, dependencies: [CommonModule, NgClass, NgForOf, NgIf, UpperCasePipe, FormsModule, NgSelectOption, \u0275NgSelectMultipleOption, DefaultValueAccessor, CheckboxControlValueAccessor, SelectControlValueAccessor, NgControlStatus, MaxLengthValidator, NgModel, RouterModule], styles: ["\n\n.register-page[_ngcontent-%COMP%] {\n  padding: 40px 20px 80px;\n  min-height: calc(100vh - 65px);\n  background-color: var(--bg-main);\n}\n.register-container[_ngcontent-%COMP%] {\n  max-width: 760px;\n  margin: 0 auto;\n}\n.page-header[_ngcontent-%COMP%] {\n  margin-bottom: 32px;\n}\n.header-pill[_ngcontent-%COMP%] {\n  display: inline-block;\n  padding: 4px 14px;\n  background-color: var(--olive-100);\n  color: var(--olive-800);\n  border-radius: var(--radius-full);\n  font-size: 12px;\n  font-weight: 700;\n  text-transform: uppercase;\n  letter-spacing: 0.05em;\n  margin-bottom: 12px;\n}\n.page-title[_ngcontent-%COMP%] {\n  font-size: 32px;\n  margin-bottom: 8px;\n}\n.page-desc[_ngcontent-%COMP%] {\n  color: var(--text-secondary);\n  font-size: 15px;\n  max-width: 580px;\n  margin: 0 auto;\n}\n.stepper-bar[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  margin-bottom: 32px;\n  padding: 0 10px;\n}\n.step-item[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 6px;\n  position: relative;\n  z-index: 2;\n}\n.step-circle[_ngcontent-%COMP%] {\n  width: 36px;\n  height: 36px;\n  border-radius: 50%;\n  background: var(--bg-surface);\n  border: 2px solid var(--border-strong);\n  color: var(--text-muted);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-weight: 700;\n  font-size: 14px;\n  transition: all var(--transition-normal);\n}\n.step-item.active[_ngcontent-%COMP%]   .step-circle[_ngcontent-%COMP%] {\n  background: var(--olive-700);\n  border-color: var(--olive-700);\n  color: #FFFFFF;\n  box-shadow: 0 0 0 4px var(--olive-100);\n}\n.step-item.completed[_ngcontent-%COMP%]   .step-circle[_ngcontent-%COMP%] {\n  background: var(--olive-600);\n  border-color: var(--olive-600);\n  color: #FFFFFF;\n}\n.step-label[_ngcontent-%COMP%] {\n  font-size: 12px;\n  font-weight: 600;\n  color: var(--text-muted);\n}\n.step-item.active[_ngcontent-%COMP%]   .step-label[_ngcontent-%COMP%], \n.step-item.completed[_ngcontent-%COMP%]   .step-label[_ngcontent-%COMP%] {\n  color: var(--olive-900);\n}\n.step-line[_ngcontent-%COMP%] {\n  flex: 1;\n  height: 2px;\n  background: var(--border-subtle);\n  margin: 0 8px -18px;\n}\n.step-line.filled[_ngcontent-%COMP%] {\n  background: var(--olive-500);\n}\n.step-card[_ngcontent-%COMP%] {\n  padding: 32px;\n  margin-bottom: 24px;\n}\n.card-head[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: flex-start;\n  gap: 16px;\n  margin-bottom: 24px;\n  padding-bottom: 18px;\n  border-bottom: 1px solid var(--border-subtle);\n}\n.icon-circle[_ngcontent-%COMP%] {\n  width: 44px;\n  height: 44px;\n  border-radius: 12px;\n  background: var(--olive-100);\n  color: var(--olive-800);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 22px;\n  flex-shrink: 0;\n}\n.input-with-icon[_ngcontent-%COMP%] {\n  position: relative;\n}\n.input-icon[_ngcontent-%COMP%] {\n  position: absolute;\n  left: 14px;\n  top: 50%;\n  transform: translateY(-50%);\n  color: var(--text-muted);\n  font-size: 18px;\n}\n.input-with-icon[_ngcontent-%COMP%]   .form-input[_ngcontent-%COMP%] {\n  padding-left: 42px;\n}\n.btn-block[_ngcontent-%COMP%] {\n  width: 100%;\n}\n.action-buttons[_ngcontent-%COMP%] {\n  display: flex;\n  gap: 12px;\n  margin-top: 16px;\n}\n.action-buttons-right[_ngcontent-%COMP%] {\n  display: flex;\n  justify-content: flex-end;\n  margin-top: 24px;\n}\n.form-grid[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 16px;\n}\n.full-width[_ngcontent-%COMP%] {\n  grid-column: 1 / -1;\n}\n.otp-input-field[_ngcontent-%COMP%] {\n  text-align: center;\n  font-size: 24px;\n  letter-spacing: 8px;\n  font-weight: 700;\n  color: var(--olive-900);\n}\n.verified-email-chip[_ngcontent-%COMP%] {\n  background: var(--bg-surface-alt);\n  padding: 10px 16px;\n  border-radius: var(--radius-md);\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  margin-bottom: 20px;\n  font-size: 13.5px;\n  color: var(--olive-800);\n}\n.btn-link[_ngcontent-%COMP%] {\n  background: none;\n  border: none;\n  color: var(--olive-700);\n  text-decoration: underline;\n  font-weight: 600;\n  cursor: pointer;\n  margin-left: auto;\n}\n.alert-box[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: flex-start;\n  gap: 12px;\n  padding: 14px 18px;\n  border-radius: var(--radius-md);\n  margin-bottom: 20px;\n  font-size: 14px;\n}\n.alert-success[_ngcontent-%COMP%] {\n  background-color: var(--olive-50);\n  border: 1px solid var(--olive-200);\n  color: var(--olive-800);\n}\n.alert-error[_ngcontent-%COMP%] {\n  background-color: var(--danger-light);\n  border: 1px solid #FFCDD2;\n  color: var(--danger);\n}\n.otp-pill[_ngcontent-%COMP%] {\n  background: #FFFFFF;\n  padding: 2px 8px;\n  border-radius: var(--radius-full);\n  border: 1px solid var(--olive-300);\n  font-weight: 700;\n  color: var(--olive-800);\n  cursor: pointer;\n  margin-left: 4px;\n}\n.otp-pill[_ngcontent-%COMP%]:hover {\n  background: var(--olive-100);\n}\n.digilocker-badge-header[_ngcontent-%COMP%] {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  margin-bottom: 16px;\n}\n.digilocker-logo-box[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-weight: 800;\n  font-size: 18px;\n  color: #003366;\n}\n.uidai-pill[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  background: #E8F5E9;\n  color: #2E7D32;\n  padding: 4px 12px;\n  border-radius: var(--radius-full);\n  font-size: 12px;\n  font-weight: 600;\n}\n.consent-box[_ngcontent-%COMP%] {\n  margin: 18px 0;\n  padding: 12px;\n  background: var(--bg-surface-alt);\n  border-radius: var(--radius-md);\n  font-size: 13px;\n}\n.checkbox-container[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  cursor: pointer;\n}\n.helper-text[_ngcontent-%COMP%] {\n  font-size: 12px;\n  color: var(--text-muted);\n  margin-top: 4px;\n  display: block;\n}\n.partner-summary-box[_ngcontent-%COMP%] {\n  background: var(--bg-surface-alt);\n  border: 1px solid var(--border-subtle);\n  border-radius: var(--radius-md);\n  padding: 14px 18px;\n  margin-bottom: 18px;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n.partner-row[_ngcontent-%COMP%] {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 12px;\n  font-size: 13.5px;\n  flex-wrap: wrap;\n}\n.p-label[_ngcontent-%COMP%] {\n  color: var(--text-muted);\n  font-weight: 600;\n  font-size: 12.5px;\n}\n.partner-chip[_ngcontent-%COMP%] {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  background: #EBF3FA;\n  color: #0E4968;\n  padding: 4px 10px;\n  border-radius: var(--radius-full);\n  font-size: 12px;\n  font-weight: 600;\n}\n.dl-platform-info[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: flex-start;\n  gap: 12px;\n  background: #F4F8FC;\n  border: 1px solid #C8DCF0;\n  border-radius: var(--radius-md);\n  padding: 14px 16px;\n  margin-bottom: 16px;\n  color: #10375C;\n  font-size: 13px;\n}\n.dl-platform-info[_ngcontent-%COMP%]   i[_ngcontent-%COMP%] {\n  font-size: 20px;\n  color: #145DA0;\n  margin-top: 2px;\n}\n.dl-platform-info[_ngcontent-%COMP%]   strong[_ngcontent-%COMP%] {\n  display: block;\n  margin-bottom: 3px;\n  font-size: 13.5px;\n}\n.dl-platform-info[_ngcontent-%COMP%]   p[_ngcontent-%COMP%] {\n  margin: 0;\n  color: #36597A;\n  line-height: 1.45;\n}\n.btn-digilocker[_ngcontent-%COMP%] {\n  background:\n    linear-gradient(\n      135deg,\n      #0E4B8A,\n      #145DA0);\n  color: #FFFFFF;\n  border: none;\n  padding: 13px 20px;\n  border-radius: var(--radius-md);\n  font-weight: 700;\n  font-size: 15px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 10px;\n  cursor: pointer;\n  transition: transform 0.15s ease, box-shadow 0.15s ease;\n}\n.btn-digilocker[_ngcontent-%COMP%]:hover:not(:disabled) {\n  transform: translateY(-1px);\n  box-shadow: 0 8px 20px rgba(20, 93, 160, 0.28);\n}\n.btn-digilocker[_ngcontent-%COMP%]:disabled {\n  opacity: 0.6;\n  cursor: not-allowed;\n}\n.badge-card-wrapper[_ngcontent-%COMP%] {\n  background: #FFFFFF;\n  border: 2px solid var(--olive-600);\n  border-radius: var(--radius-xl);\n  overflow: hidden;\n  box-shadow: var(--shadow-xl);\n  margin-bottom: 24px;\n}\n.badge-header[_ngcontent-%COMP%] {\n  background:\n    linear-gradient(\n      135deg,\n      var(--olive-800),\n      var(--olive-900));\n  color: #F7F7F2;\n  padding: 16px 24px;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n}\n.badge-org[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-family: var(--font-heading);\n  font-weight: 700;\n  font-size: 14px;\n  letter-spacing: 0.08em;\n}\n.badge-body[_ngcontent-%COMP%] {\n  padding: 32px 28px;\n}\n.badge-photo-and-qr[_ngcontent-%COMP%] {\n  display: flex;\n  gap: 32px;\n  align-items: center;\n}\n.qr-container[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  padding: 16px;\n  background: var(--bg-surface-alt);\n  border: 1px solid var(--border-strong);\n  border-radius: var(--radius-lg);\n  flex-shrink: 0;\n}\n.qr-image[_ngcontent-%COMP%] {\n  width: 180px;\n  height: 180px;\n  border-radius: 8px;\n  background: #FFFFFF;\n}\n.qr-subtext[_ngcontent-%COMP%] {\n  font-size: 11px;\n  font-weight: 600;\n  color: var(--text-muted);\n  margin-top: 8px;\n}\n.pass-code-tag[_ngcontent-%COMP%] {\n  font-family: monospace;\n  font-weight: 700;\n  color: var(--olive-800);\n  background: #FFFFFF;\n  padding: 2px 8px;\n  border-radius: 4px;\n  margin-top: 6px;\n  font-size: 11.5px;\n  border: 1px solid var(--border-subtle);\n}\n.visitor-details-box[_ngcontent-%COMP%] {\n  flex: 1;\n}\n.visitor-avatar-large[_ngcontent-%COMP%] {\n  width: 56px;\n  height: 56px;\n  border-radius: 50%;\n  background: var(--olive-100);\n  color: var(--olive-700);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 28px;\n  margin-bottom: 12px;\n}\n.visitor-fullname[_ngcontent-%COMP%] {\n  font-size: 24px;\n  margin-bottom: 2px;\n}\n.visitor-org[_ngcontent-%COMP%] {\n  font-size: 14px;\n  color: var(--text-muted);\n  font-weight: 500;\n  margin-bottom: 12px;\n}\n.kyc-verified-ribbon[_ngcontent-%COMP%] {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  background: #E8F5E9;\n  color: #2E7D32;\n  padding: 4px 10px;\n  border-radius: var(--radius-full);\n  font-size: 11.5px;\n  font-weight: 600;\n  margin-bottom: 16px;\n}\n.details-list[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  font-size: 13.5px;\n}\n.detail-row[_ngcontent-%COMP%] {\n  display: flex;\n  gap: 8px;\n}\n.detail-title[_ngcontent-%COMP%] {\n  font-weight: 600;\n  color: var(--text-secondary);\n  width: 80px;\n}\n.detail-val[_ngcontent-%COMP%] {\n  color: var(--text-primary);\n  font-weight: 500;\n}\n.badge-footer[_ngcontent-%COMP%] {\n  background: var(--bg-surface-alt);\n  padding: 12px 24px;\n  border-top: 1px solid var(--border-subtle);\n  display: flex;\n  justify-content: center;\n  gap: 14px;\n  font-size: 12px;\n  color: var(--text-muted);\n  font-weight: 500;\n}\n.actions-toolbar[_ngcontent-%COMP%] {\n  padding: 24px;\n  text-align: center;\n}\n.toolbar-buttons[_ngcontent-%COMP%] {\n  display: flex;\n  justify-content: center;\n  gap: 16px;\n  margin-top: 18px;\n}\n@media (max-width: 650px) {\n  .badge-photo-and-qr[_ngcontent-%COMP%] {\n    flex-direction: column;\n    text-align: center;\n  }\n  .detail-row[_ngcontent-%COMP%] {\n    justify-content: center;\n  }\n  .form-grid[_ngcontent-%COMP%] {\n    grid-template-columns: 1fr;\n  }\n}"] });
+  }, dependencies: [CommonModule, NgClass, NgForOf, NgIf, DatePipe, FormsModule, NgSelectOption, \u0275NgSelectMultipleOption, DefaultValueAccessor, CheckboxControlValueAccessor, SelectControlValueAccessor, NgControlStatus, MaxLengthValidator, NgModel, RouterModule], styles: ["\n\n.register-page[_ngcontent-%COMP%] {\n  padding: 40px 20px 80px;\n  min-height: calc(100vh - 65px);\n  background-color: var(--bg-main);\n}\n.register-container[_ngcontent-%COMP%] {\n  max-width: 760px;\n  margin: 0 auto;\n}\n.page-header[_ngcontent-%COMP%] {\n  margin-bottom: 32px;\n}\n.header-pill[_ngcontent-%COMP%] {\n  display: inline-block;\n  padding: 4px 14px;\n  background-color: var(--olive-100);\n  color: var(--olive-800);\n  border-radius: var(--radius-full);\n  font-size: 12px;\n  font-weight: 700;\n  text-transform: uppercase;\n  letter-spacing: 0.05em;\n  margin-bottom: 12px;\n}\n.page-title[_ngcontent-%COMP%] {\n  font-size: 32px;\n  margin-bottom: 8px;\n}\n.page-desc[_ngcontent-%COMP%] {\n  color: var(--text-secondary);\n  font-size: 15px;\n  max-width: 580px;\n  margin: 0 auto;\n}\n.stepper-bar[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  margin-bottom: 32px;\n  padding: 0 10px;\n}\n.step-item[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 6px;\n  position: relative;\n  z-index: 2;\n}\n.step-circle[_ngcontent-%COMP%] {\n  width: 36px;\n  height: 36px;\n  border-radius: 50%;\n  background: var(--bg-surface);\n  border: 2px solid var(--border-strong);\n  color: var(--text-muted);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-weight: 700;\n  font-size: 14px;\n  transition: all var(--transition-normal);\n}\n.step-item.active[_ngcontent-%COMP%]   .step-circle[_ngcontent-%COMP%] {\n  background: var(--olive-700);\n  border-color: var(--olive-700);\n  color: #FFFFFF;\n  box-shadow: 0 0 0 4px var(--olive-100);\n}\n.step-item.completed[_ngcontent-%COMP%]   .step-circle[_ngcontent-%COMP%] {\n  background: var(--olive-600);\n  border-color: var(--olive-600);\n  color: #FFFFFF;\n}\n.step-label[_ngcontent-%COMP%] {\n  font-size: 12px;\n  font-weight: 600;\n  color: var(--text-muted);\n}\n.step-item.active[_ngcontent-%COMP%]   .step-label[_ngcontent-%COMP%], \n.step-item.completed[_ngcontent-%COMP%]   .step-label[_ngcontent-%COMP%] {\n  color: var(--olive-900);\n}\n.step-line[_ngcontent-%COMP%] {\n  flex: 1;\n  height: 2px;\n  background: var(--border-subtle);\n  margin: 0 8px -18px;\n}\n.step-line.filled[_ngcontent-%COMP%] {\n  background: var(--olive-500);\n}\n.step-card[_ngcontent-%COMP%] {\n  padding: 32px;\n  margin-bottom: 24px;\n}\n.card-head[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: flex-start;\n  gap: 16px;\n  margin-bottom: 24px;\n  padding-bottom: 18px;\n  border-bottom: 1px solid var(--border-subtle);\n}\n.icon-circle[_ngcontent-%COMP%] {\n  width: 44px;\n  height: 44px;\n  border-radius: 12px;\n  background: var(--olive-100);\n  color: var(--olive-800);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 22px;\n  flex-shrink: 0;\n}\n.input-with-icon[_ngcontent-%COMP%] {\n  position: relative;\n}\n.input-icon[_ngcontent-%COMP%] {\n  position: absolute;\n  left: 14px;\n  top: 50%;\n  transform: translateY(-50%);\n  color: var(--text-muted);\n  font-size: 18px;\n}\n.input-with-icon[_ngcontent-%COMP%]   .form-input[_ngcontent-%COMP%] {\n  padding-left: 42px;\n}\n.btn-block[_ngcontent-%COMP%] {\n  width: 100%;\n}\n.action-buttons[_ngcontent-%COMP%] {\n  display: flex;\n  gap: 12px;\n  margin-top: 16px;\n}\n.action-buttons-right[_ngcontent-%COMP%] {\n  display: flex;\n  justify-content: flex-end;\n  margin-top: 24px;\n}\n.form-grid[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 16px;\n}\n.full-width[_ngcontent-%COMP%] {\n  grid-column: 1 / -1;\n}\n.otp-input-field[_ngcontent-%COMP%] {\n  text-align: center;\n  font-size: 24px;\n  letter-spacing: 8px;\n  font-weight: 700;\n  color: var(--olive-900);\n}\n.verified-email-chip[_ngcontent-%COMP%] {\n  background: var(--bg-surface-alt);\n  padding: 10px 16px;\n  border-radius: var(--radius-md);\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  margin-bottom: 20px;\n  font-size: 13.5px;\n  color: var(--olive-800);\n}\n.btn-link[_ngcontent-%COMP%] {\n  background: none;\n  border: none;\n  color: var(--olive-700);\n  text-decoration: underline;\n  font-weight: 600;\n  cursor: pointer;\n  margin-left: auto;\n}\n.alert-box[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: flex-start;\n  gap: 12px;\n  padding: 14px 18px;\n  border-radius: var(--radius-md);\n  margin-bottom: 20px;\n  font-size: 14px;\n}\n.alert-success[_ngcontent-%COMP%] {\n  background-color: var(--olive-50);\n  border: 1px solid var(--olive-200);\n  color: var(--olive-800);\n}\n.alert-error[_ngcontent-%COMP%] {\n  background-color: var(--danger-light);\n  border: 1px solid #FFCDD2;\n  color: var(--danger);\n}\n.otp-pill[_ngcontent-%COMP%] {\n  background: #FFFFFF;\n  padding: 2px 8px;\n  border-radius: var(--radius-full);\n  border: 1px solid var(--olive-300);\n  font-weight: 700;\n  color: var(--olive-800);\n  cursor: pointer;\n  margin-left: 4px;\n}\n.otp-pill[_ngcontent-%COMP%]:hover {\n  background: var(--olive-100);\n}\n.govt-id-badge-header[_ngcontent-%COMP%] {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  margin-bottom: 16px;\n}\n.govt-id-logo-box[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-weight: 800;\n  font-size: 18px;\n  color: var(--olive-800);\n}\n.uidai-pill[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  background: #E8F5E9;\n  color: #2E7D32;\n  padding: 4px 12px;\n  border-radius: var(--radius-full);\n  font-size: 12px;\n  font-weight: 600;\n}\n.consent-box[_ngcontent-%COMP%] {\n  margin: 18px 0;\n  padding: 12px;\n  background: var(--bg-surface-alt);\n  border-radius: var(--radius-md);\n  font-size: 13px;\n}\n.checkbox-container[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  cursor: pointer;\n}\n.helper-text[_ngcontent-%COMP%] {\n  font-size: 12px;\n  color: var(--text-muted);\n  margin-top: 4px;\n  display: block;\n}\n.govt-id-grid[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 12px;\n  margin-top: 6px;\n}\n.govt-id-option[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 12px 14px;\n  border-radius: var(--radius-md);\n  border: 1.5px solid var(--border-subtle);\n  background: var(--bg-surface);\n  cursor: pointer;\n  text-align: left;\n  transition: all var(--transition-fast);\n  color: var(--text-primary);\n}\n.govt-id-option[_ngcontent-%COMP%]   i[_ngcontent-%COMP%] {\n  font-size: 22px;\n  color: var(--olive-700);\n  flex-shrink: 0;\n}\n.govt-id-option[_ngcontent-%COMP%]   strong[_ngcontent-%COMP%] {\n  display: block;\n  font-size: 13px;\n  color: var(--olive-900);\n}\n.govt-id-option[_ngcontent-%COMP%]   small[_ngcontent-%COMP%] {\n  display: block;\n  font-size: 11px;\n  color: var(--text-muted);\n}\n.govt-id-option[_ngcontent-%COMP%]:hover {\n  border-color: var(--olive-500);\n  background: var(--olive-50);\n}\n.govt-id-option.selected[_ngcontent-%COMP%] {\n  border-color: var(--olive-700);\n  background: var(--olive-100);\n  box-shadow: 0 0 0 3px rgba(96, 114, 85, 0.16);\n}\n.id-number-field[_ngcontent-%COMP%] {\n  font-family: monospace;\n  font-size: 16px;\n  letter-spacing: 1.5px;\n  font-weight: 600;\n}\n.input-valid[_ngcontent-%COMP%] {\n  border-color: #2E7D32 !important;\n}\n.input-invalid[_ngcontent-%COMP%] {\n  border-color: #C62828 !important;\n}\n.format-feedback[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 12.5px;\n  font-weight: 600;\n  margin-top: 8px;\n  padding: 8px 12px;\n  border-radius: 8px;\n}\n.format-feedback.valid[_ngcontent-%COMP%] {\n  background: #E8F5E9;\n  color: #2E7D32;\n}\n.format-feedback.error[_ngcontent-%COMP%] {\n  background: #FFEBEE;\n  color: #C62828;\n}\n.badge-card-wrapper[_ngcontent-%COMP%] {\n  background: #FFFFFF;\n  border: 2px solid var(--olive-600);\n  border-radius: var(--radius-xl);\n  overflow: hidden;\n  box-shadow: var(--shadow-xl);\n  margin-bottom: 24px;\n}\n.badge-header[_ngcontent-%COMP%] {\n  background:\n    linear-gradient(\n      135deg,\n      var(--olive-800),\n      var(--olive-900));\n  color: #F7F7F2;\n  padding: 16px 24px;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n}\n.badge-org[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-family: var(--font-heading);\n  font-weight: 700;\n  font-size: 14px;\n  letter-spacing: 0.08em;\n}\n.badge-body[_ngcontent-%COMP%] {\n  padding: 32px 28px;\n}\n.badge-photo-and-qr[_ngcontent-%COMP%] {\n  display: flex;\n  gap: 32px;\n  align-items: center;\n}\n.qr-container[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  padding: 16px;\n  background: var(--bg-surface-alt);\n  border: 1px solid var(--border-strong);\n  border-radius: var(--radius-lg);\n  flex-shrink: 0;\n}\n.qr-image[_ngcontent-%COMP%] {\n  width: 180px;\n  height: 180px;\n  border-radius: 8px;\n  background: #FFFFFF;\n}\n.qr-subtext[_ngcontent-%COMP%] {\n  font-size: 11px;\n  font-weight: 600;\n  color: var(--text-muted);\n  margin-top: 8px;\n}\n.pass-code-tag[_ngcontent-%COMP%] {\n  font-family: monospace;\n  font-weight: 700;\n  color: var(--olive-800);\n  background: #FFFFFF;\n  padding: 2px 8px;\n  border-radius: 4px;\n  margin-top: 6px;\n  font-size: 11.5px;\n  border: 1px solid var(--border-subtle);\n}\n.visitor-details-box[_ngcontent-%COMP%] {\n  flex: 1;\n}\n.visitor-avatar-large[_ngcontent-%COMP%] {\n  width: 56px;\n  height: 56px;\n  border-radius: 50%;\n  background: var(--olive-100);\n  color: var(--olive-700);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 28px;\n  margin-bottom: 12px;\n}\n.visitor-fullname[_ngcontent-%COMP%] {\n  font-size: 24px;\n  margin-bottom: 2px;\n}\n.visitor-org[_ngcontent-%COMP%] {\n  font-size: 14px;\n  color: var(--text-muted);\n  font-weight: 500;\n  margin-bottom: 12px;\n}\n.kyc-verified-ribbon[_ngcontent-%COMP%] {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  background: #E8F5E9;\n  color: #2E7D32;\n  padding: 4px 10px;\n  border-radius: var(--radius-full);\n  font-size: 11.5px;\n  font-weight: 600;\n  margin-bottom: 16px;\n}\n.details-list[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  font-size: 13.5px;\n}\n.detail-row[_ngcontent-%COMP%] {\n  display: flex;\n  gap: 8px;\n}\n.detail-title[_ngcontent-%COMP%] {\n  font-weight: 600;\n  color: var(--text-secondary);\n  min-width: 112px;\n  flex-shrink: 0;\n}\n.detail-val[_ngcontent-%COMP%] {\n  color: var(--text-primary);\n  font-weight: 500;\n}\n.badge-footer[_ngcontent-%COMP%] {\n  background: var(--bg-surface-alt);\n  padding: 12px 24px;\n  border-top: 1px solid var(--border-subtle);\n  display: flex;\n  justify-content: center;\n  gap: 14px;\n  font-size: 12px;\n  color: var(--text-muted);\n  font-weight: 500;\n}\n.actions-toolbar[_ngcontent-%COMP%] {\n  padding: 24px;\n  text-align: center;\n}\n.toolbar-buttons[_ngcontent-%COMP%] {\n  display: flex;\n  justify-content: center;\n  gap: 16px;\n  margin-top: 18px;\n}\n@media (max-width: 650px) {\n  .badge-photo-and-qr[_ngcontent-%COMP%] {\n    flex-direction: column;\n    text-align: center;\n  }\n  .detail-row[_ngcontent-%COMP%] {\n    justify-content: center;\n  }\n  .form-grid[_ngcontent-%COMP%] {\n    grid-template-columns: 1fr;\n  }\n  .govt-id-grid[_ngcontent-%COMP%] {\n    grid-template-columns: 1fr;\n  }\n}"] });
 };
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(RegisterComponent, [{
@@ -46416,7 +46516,7 @@ var RegisterComponent = class _RegisterComponent {
           <div class="header-pill">Visitor Check-In Portal</div>
           <h1 class="page-title">Digital Visitor Registration</h1>
           <p class="page-desc">
-            Complete email verification, visitor details, and instant DigiLocker Aadhaar e-KYC to generate your QR pass.
+            Complete email verification, visitor details, and Government ID verification (Aadhar, PAN, or Voter ID) to generate your QR pass.
           </p>
         </div>
 
@@ -46445,7 +46545,7 @@ var RegisterComponent = class _RegisterComponent {
               <i *ngIf="currentStep > 3" class="ri-check-line"></i>
               <span *ngIf="currentStep <= 3">3</span>
             </div>
-            <span class="step-label">DigiLocker KYC</span>
+            <span class="step-label">Government ID</span>
           </div>
           <div class="step-line" [class.filled]="currentStep > 3"></div>
 
@@ -46602,82 +46702,137 @@ var RegisterComponent = class _RegisterComponent {
               (click)="submitVisitorDetails()"
             >
               <i *ngIf="loading" class="ri-loader-4-line ri-spin"></i>
-              <span>Next: DigiLocker Aadhaar Verification</span>
+              <span>Next: Government ID Verification</span>
               <i *ngIf="!loading" class="ri-arrow-right-line"></i>
             </button>
           </div>
         </div>
 
         <!-- ============================================================== -->
-        <!-- STEP 3: DIGILOCKER PARTNER KYC (VERIFY WITH DIGILOCKER) -->
+        <!-- STEP 3: GOVERNMENT ID VERIFICATION (AADHAR / PAN / VOTER ID) -->
         <!-- ============================================================== -->
         <div *ngIf="currentStep === 3" class="card-modern step-card fade-in">
-          <div class="digilocker-badge-header">
-            <div class="digilocker-logo-box">
-              <i class="ri-fingerprint-line"></i>
-              <span>Verify with DigiLocker</span>
+          <div class="govt-id-badge-header">
+            <div class="govt-id-logo-box">
+              <i class="ri-id-card-line"></i>
+              <span>Government ID Verification</span>
             </div>
             <div class="uidai-pill">
               <i class="ri-shield-check-fill"></i>
-              <span>Govt. of India Partner e-KYC</span>
+              <span>Mandatory Format Check</span>
             </div>
           </div>
 
           <div class="card-head">
             <div>
-              <h3>Dedicated DigiLocker Identity Verification</h3>
+              <h3>Select &amp; Enter Valid Government ID</h3>
               <p class="text-muted">
-                Aadhaar e-KYC is performed exclusively on the official DigiLocker Partner KYC platform. Your Aadhaar number and OTP are never entered on this website.
+                Choose one valid Government ID (Aadhar Card, PAN Card, or Voter ID) and enter its number in the valid official format to unlock your Digital Badge.
               </p>
             </div>
           </div>
 
-          <div class="digilocker-content">
-            <div class="partner-summary-box">
-              <div class="partner-row">
-                <span class="p-label">Visitor Profile</span>
-                <strong>{{ firstName }} {{ lastName }} ({{ email }})</strong>
-              </div>
-              <div class="partner-row" *ngIf="generatedPass">
-                <span class="p-label">Visitor Pass Ref</span>
-                <code>{{ generatedPass.passCode }}</code>
-              </div>
-              <div class="partner-row" *ngIf="partnerStatus">
-                <span class="p-label">DigiLocker Partner API</span>
-                <span class="partner-chip">
-                  <i class="ri-key-2-line"></i>
-                  {{ partnerStatus.clientId }} &bull; Key {{ partnerStatus.maskedApiKey }} ({{ partnerStatus.partnerMode | uppercase }})
-                </span>
+          <div class="govt-id-content">
+            <!-- Government ID Type Selector -->
+            <div class="form-group">
+              <label class="form-label">Select Government ID Document *</label>
+              <div class="govt-id-grid">
+                <button
+                  type="button"
+                  class="govt-id-option"
+                  [class.selected]="selectedGovtIdType === 'AADHAR'"
+                  (click)="selectGovtIdType('AADHAR')"
+                >
+                  <i class="ri-fingerprint-line"></i>
+                  <div>
+                    <strong>Aadhar Card</strong>
+                    <small>12 digits (starts 2\u20139)</small>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  class="govt-id-option"
+                  [class.selected]="selectedGovtIdType === 'PAN'"
+                  (click)="selectGovtIdType('PAN')"
+                >
+                  <i class="ri-bank-card-line"></i>
+                  <div>
+                    <strong>PAN Card</strong>
+                    <small>10 chars (ABCDE1234F)</small>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  class="govt-id-option"
+                  [class.selected]="selectedGovtIdType === 'VOTER_ID'"
+                  (click)="selectGovtIdType('VOTER_ID')"
+                >
+                  <i class="ri-government-line"></i>
+                  <div>
+                    <strong>Voter ID (EPIC)</strong>
+                    <small>10 chars (ABC1234567)</small>
+                  </div>
+                </button>
               </div>
             </div>
 
-            <div class="dl-platform-info">
-              <i class="ri-external-link-line"></i>
-              <div>
-                <strong>How this works</strong>
-                <p>Clicking below redirects you securely via OAuth 2.0 to the dedicated DigiLocker platform. Once you authorize Aadhaar e-KYC consent there, you will return automatically to unlock your Digital Badge.</p>
+            <!-- Government ID Number Input -->
+            <div class="form-group">
+              <label class="form-label" for="govt-id-input">{{ getGovtIdInputLabel() }} *</label>
+              <div class="input-with-icon">
+                <i class="ri-id-card-line input-icon"></i>
+                <input
+                  id="govt-id-input"
+                  type="text"
+                  [maxlength]="getGovtIdMaxLength()"
+                  [(ngModel)]="govtIdNumber"
+                  (input)="onGovtIdInput()"
+                  [placeholder]="getGovtIdPlaceholder()"
+                  class="form-input id-number-field"
+                  [class.input-valid]="govtIdNumber && isValidGovtId()"
+                  [class.input-invalid]="govtIdNumber && !isValidGovtId()"
+                  [disabled]="loading"
+                />
+              </div>
+
+              <small class="helper-text">{{ getGovtIdFormatHint() }}</small>
+
+              <div *ngIf="govtIdNumber && !isValidGovtId()" class="format-feedback error">
+                <i class="ri-close-circle-line"></i>
+                <span>{{ getGovtIdErrorText() }}</span>
+              </div>
+
+              <div *ngIf="govtIdNumber && isValidGovtId()" class="format-feedback valid">
+                <i class="ri-checkbox-circle-line"></i>
+                <span>Valid {{ getGovtIdLabel(selectedGovtIdType) }} format verified.</span>
               </div>
             </div>
 
             <div class="consent-box">
               <label class="checkbox-container">
-                <input type="checkbox" [(ngModel)]="digiLockerConsent" />
+                <input type="checkbox" [(ngModel)]="govtIdDeclaration" />
                 <span class="checkbox-label">
-                  I agree to verify my identity on the official DigiLocker Partner platform and share masked Aadhaar e-KYC details with Enterprise VMS.
+                  I confirm that the selected Government ID number is authentic and matches my official ID card to present at reception if requested.
                 </span>
               </label>
             </div>
 
-            <button
-              class="btn btn-digilocker btn-block"
-              [disabled]="loading || !digiLockerConsent"
-              (click)="verifyWithDigiLocker()"
-            >
-              <i *ngIf="loading" class="ri-loader-4-line ri-spin"></i>
-              <i *ngIf="!loading" class="ri-fingerprint-line"></i>
-              <span>{{ loading ? 'Redirecting to DigiLocker Platform...' : 'Verify with DigiLocker' }}</span>
-              <i *ngIf="!loading" class="ri-arrow-right-up-line"></i>
-            </button>
+            <div class="action-buttons">
+              <button
+                class="btn btn-primary btn-block"
+                [disabled]="loading || !govtIdDeclaration || !isValidGovtId()"
+                (click)="verifyGovtId()"
+              >
+                <i *ngIf="loading" class="ri-loader-4-line ri-spin"></i>
+                <i *ngIf="!loading" class="ri-shield-check-line"></i>
+                <span>{{ loading ? 'Verifying ID & Generating Badge...' : 'Verify ID & Issue Digital Badge' }}</span>
+              </button>
+              <button type="button" class="btn btn-secondary" [disabled]="loading" (click)="backToVisitorDetails()">
+                Back
+              </button>
+            </div>
           </div>
         </div>
 
@@ -46725,21 +46880,25 @@ var RegisterComponent = class _RegisterComponent {
 
                   <div class="kyc-verified-ribbon">
                     <i class="ri-verified-badge-fill"></i>
-                    <span>DigiLocker Aadhaar e-KYC Verified</span>
+                    <span>Govt. ID Verified ({{ getGovtIdLabel(generatedPass.govtIdType) }}: {{ generatedPass.govtIdMasked }})</span>
                   </div>
 
                   <div class="details-list">
                     <div class="detail-row">
                       <span class="detail-title">Host:</span>
-                      <span class="detail-val">{{ generatedPass.hostName }} ({{ generatedPass.hostDepartment }})</span>
+                      <span class="detail-val">{{ generatedPass.hostName }}<ng-container *ngIf="generatedPass.hostDesignation"> ({{ generatedPass.hostDesignation }})</ng-container></span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-title">Host Location:</span>
+                      <span class="detail-val">{{ generatedPass.hostCabin || generatedPass.hostDepartment || 'Main Reception' }}</span>
                     </div>
                     <div class="detail-row">
                       <span class="detail-title">Purpose:</span>
                       <span class="detail-val">{{ generatedPass.purpose }}</span>
                     </div>
                     <div class="detail-row">
-                      <span class="detail-title">Visit Date:</span>
-                      <span class="detail-val">{{ generatedPass.visitDate }}</span>
+                      <span class="detail-title">Visited Date:</span>
+                      <span class="detail-val">{{ generatedPass.visitDate | date:'dd MMM yyyy' }}<ng-container *ngIf="generatedPass.createdAt"> &bull; {{ generatedPass.createdAt | date:'hh:mm a' }}</ng-container></span>
                     </div>
                     <div class="detail-row">
                       <span class="detail-title">Email:</span>
@@ -46780,11 +46939,11 @@ var RegisterComponent = class _RegisterComponent {
 
       </div>
     </div>
-  `, styles: ["/* angular:styles/component:css;5fc533d3ee8be831cc8e1719e4d8f2fd29e704c395f47bd2d5f737bd4f911cf1;/home/kartikey/projects/Enterprise-visiter-management-system/frontend/src/app/components/register/register.component.ts */\n.register-page {\n  padding: 40px 20px 80px;\n  min-height: calc(100vh - 65px);\n  background-color: var(--bg-main);\n}\n.register-container {\n  max-width: 760px;\n  margin: 0 auto;\n}\n.page-header {\n  margin-bottom: 32px;\n}\n.header-pill {\n  display: inline-block;\n  padding: 4px 14px;\n  background-color: var(--olive-100);\n  color: var(--olive-800);\n  border-radius: var(--radius-full);\n  font-size: 12px;\n  font-weight: 700;\n  text-transform: uppercase;\n  letter-spacing: 0.05em;\n  margin-bottom: 12px;\n}\n.page-title {\n  font-size: 32px;\n  margin-bottom: 8px;\n}\n.page-desc {\n  color: var(--text-secondary);\n  font-size: 15px;\n  max-width: 580px;\n  margin: 0 auto;\n}\n.stepper-bar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  margin-bottom: 32px;\n  padding: 0 10px;\n}\n.step-item {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 6px;\n  position: relative;\n  z-index: 2;\n}\n.step-circle {\n  width: 36px;\n  height: 36px;\n  border-radius: 50%;\n  background: var(--bg-surface);\n  border: 2px solid var(--border-strong);\n  color: var(--text-muted);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-weight: 700;\n  font-size: 14px;\n  transition: all var(--transition-normal);\n}\n.step-item.active .step-circle {\n  background: var(--olive-700);\n  border-color: var(--olive-700);\n  color: #FFFFFF;\n  box-shadow: 0 0 0 4px var(--olive-100);\n}\n.step-item.completed .step-circle {\n  background: var(--olive-600);\n  border-color: var(--olive-600);\n  color: #FFFFFF;\n}\n.step-label {\n  font-size: 12px;\n  font-weight: 600;\n  color: var(--text-muted);\n}\n.step-item.active .step-label,\n.step-item.completed .step-label {\n  color: var(--olive-900);\n}\n.step-line {\n  flex: 1;\n  height: 2px;\n  background: var(--border-subtle);\n  margin: 0 8px -18px;\n}\n.step-line.filled {\n  background: var(--olive-500);\n}\n.step-card {\n  padding: 32px;\n  margin-bottom: 24px;\n}\n.card-head {\n  display: flex;\n  align-items: flex-start;\n  gap: 16px;\n  margin-bottom: 24px;\n  padding-bottom: 18px;\n  border-bottom: 1px solid var(--border-subtle);\n}\n.icon-circle {\n  width: 44px;\n  height: 44px;\n  border-radius: 12px;\n  background: var(--olive-100);\n  color: var(--olive-800);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 22px;\n  flex-shrink: 0;\n}\n.input-with-icon {\n  position: relative;\n}\n.input-icon {\n  position: absolute;\n  left: 14px;\n  top: 50%;\n  transform: translateY(-50%);\n  color: var(--text-muted);\n  font-size: 18px;\n}\n.input-with-icon .form-input {\n  padding-left: 42px;\n}\n.btn-block {\n  width: 100%;\n}\n.action-buttons {\n  display: flex;\n  gap: 12px;\n  margin-top: 16px;\n}\n.action-buttons-right {\n  display: flex;\n  justify-content: flex-end;\n  margin-top: 24px;\n}\n.form-grid {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 16px;\n}\n.full-width {\n  grid-column: 1 / -1;\n}\n.otp-input-field {\n  text-align: center;\n  font-size: 24px;\n  letter-spacing: 8px;\n  font-weight: 700;\n  color: var(--olive-900);\n}\n.verified-email-chip {\n  background: var(--bg-surface-alt);\n  padding: 10px 16px;\n  border-radius: var(--radius-md);\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  margin-bottom: 20px;\n  font-size: 13.5px;\n  color: var(--olive-800);\n}\n.btn-link {\n  background: none;\n  border: none;\n  color: var(--olive-700);\n  text-decoration: underline;\n  font-weight: 600;\n  cursor: pointer;\n  margin-left: auto;\n}\n.alert-box {\n  display: flex;\n  align-items: flex-start;\n  gap: 12px;\n  padding: 14px 18px;\n  border-radius: var(--radius-md);\n  margin-bottom: 20px;\n  font-size: 14px;\n}\n.alert-success {\n  background-color: var(--olive-50);\n  border: 1px solid var(--olive-200);\n  color: var(--olive-800);\n}\n.alert-error {\n  background-color: var(--danger-light);\n  border: 1px solid #FFCDD2;\n  color: var(--danger);\n}\n.otp-pill {\n  background: #FFFFFF;\n  padding: 2px 8px;\n  border-radius: var(--radius-full);\n  border: 1px solid var(--olive-300);\n  font-weight: 700;\n  color: var(--olive-800);\n  cursor: pointer;\n  margin-left: 4px;\n}\n.otp-pill:hover {\n  background: var(--olive-100);\n}\n.digilocker-badge-header {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  margin-bottom: 16px;\n}\n.digilocker-logo-box {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-weight: 800;\n  font-size: 18px;\n  color: #003366;\n}\n.uidai-pill {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  background: #E8F5E9;\n  color: #2E7D32;\n  padding: 4px 12px;\n  border-radius: var(--radius-full);\n  font-size: 12px;\n  font-weight: 600;\n}\n.consent-box {\n  margin: 18px 0;\n  padding: 12px;\n  background: var(--bg-surface-alt);\n  border-radius: var(--radius-md);\n  font-size: 13px;\n}\n.checkbox-container {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  cursor: pointer;\n}\n.helper-text {\n  font-size: 12px;\n  color: var(--text-muted);\n  margin-top: 4px;\n  display: block;\n}\n.partner-summary-box {\n  background: var(--bg-surface-alt);\n  border: 1px solid var(--border-subtle);\n  border-radius: var(--radius-md);\n  padding: 14px 18px;\n  margin-bottom: 18px;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n.partner-row {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 12px;\n  font-size: 13.5px;\n  flex-wrap: wrap;\n}\n.p-label {\n  color: var(--text-muted);\n  font-weight: 600;\n  font-size: 12.5px;\n}\n.partner-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  background: #EBF3FA;\n  color: #0E4968;\n  padding: 4px 10px;\n  border-radius: var(--radius-full);\n  font-size: 12px;\n  font-weight: 600;\n}\n.dl-platform-info {\n  display: flex;\n  align-items: flex-start;\n  gap: 12px;\n  background: #F4F8FC;\n  border: 1px solid #C8DCF0;\n  border-radius: var(--radius-md);\n  padding: 14px 16px;\n  margin-bottom: 16px;\n  color: #10375C;\n  font-size: 13px;\n}\n.dl-platform-info i {\n  font-size: 20px;\n  color: #145DA0;\n  margin-top: 2px;\n}\n.dl-platform-info strong {\n  display: block;\n  margin-bottom: 3px;\n  font-size: 13.5px;\n}\n.dl-platform-info p {\n  margin: 0;\n  color: #36597A;\n  line-height: 1.45;\n}\n.btn-digilocker {\n  background:\n    linear-gradient(\n      135deg,\n      #0E4B8A,\n      #145DA0);\n  color: #FFFFFF;\n  border: none;\n  padding: 13px 20px;\n  border-radius: var(--radius-md);\n  font-weight: 700;\n  font-size: 15px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 10px;\n  cursor: pointer;\n  transition: transform 0.15s ease, box-shadow 0.15s ease;\n}\n.btn-digilocker:hover:not(:disabled) {\n  transform: translateY(-1px);\n  box-shadow: 0 8px 20px rgba(20, 93, 160, 0.28);\n}\n.btn-digilocker:disabled {\n  opacity: 0.6;\n  cursor: not-allowed;\n}\n.badge-card-wrapper {\n  background: #FFFFFF;\n  border: 2px solid var(--olive-600);\n  border-radius: var(--radius-xl);\n  overflow: hidden;\n  box-shadow: var(--shadow-xl);\n  margin-bottom: 24px;\n}\n.badge-header {\n  background:\n    linear-gradient(\n      135deg,\n      var(--olive-800),\n      var(--olive-900));\n  color: #F7F7F2;\n  padding: 16px 24px;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n}\n.badge-org {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-family: var(--font-heading);\n  font-weight: 700;\n  font-size: 14px;\n  letter-spacing: 0.08em;\n}\n.badge-body {\n  padding: 32px 28px;\n}\n.badge-photo-and-qr {\n  display: flex;\n  gap: 32px;\n  align-items: center;\n}\n.qr-container {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  padding: 16px;\n  background: var(--bg-surface-alt);\n  border: 1px solid var(--border-strong);\n  border-radius: var(--radius-lg);\n  flex-shrink: 0;\n}\n.qr-image {\n  width: 180px;\n  height: 180px;\n  border-radius: 8px;\n  background: #FFFFFF;\n}\n.qr-subtext {\n  font-size: 11px;\n  font-weight: 600;\n  color: var(--text-muted);\n  margin-top: 8px;\n}\n.pass-code-tag {\n  font-family: monospace;\n  font-weight: 700;\n  color: var(--olive-800);\n  background: #FFFFFF;\n  padding: 2px 8px;\n  border-radius: 4px;\n  margin-top: 6px;\n  font-size: 11.5px;\n  border: 1px solid var(--border-subtle);\n}\n.visitor-details-box {\n  flex: 1;\n}\n.visitor-avatar-large {\n  width: 56px;\n  height: 56px;\n  border-radius: 50%;\n  background: var(--olive-100);\n  color: var(--olive-700);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 28px;\n  margin-bottom: 12px;\n}\n.visitor-fullname {\n  font-size: 24px;\n  margin-bottom: 2px;\n}\n.visitor-org {\n  font-size: 14px;\n  color: var(--text-muted);\n  font-weight: 500;\n  margin-bottom: 12px;\n}\n.kyc-verified-ribbon {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  background: #E8F5E9;\n  color: #2E7D32;\n  padding: 4px 10px;\n  border-radius: var(--radius-full);\n  font-size: 11.5px;\n  font-weight: 600;\n  margin-bottom: 16px;\n}\n.details-list {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  font-size: 13.5px;\n}\n.detail-row {\n  display: flex;\n  gap: 8px;\n}\n.detail-title {\n  font-weight: 600;\n  color: var(--text-secondary);\n  width: 80px;\n}\n.detail-val {\n  color: var(--text-primary);\n  font-weight: 500;\n}\n.badge-footer {\n  background: var(--bg-surface-alt);\n  padding: 12px 24px;\n  border-top: 1px solid var(--border-subtle);\n  display: flex;\n  justify-content: center;\n  gap: 14px;\n  font-size: 12px;\n  color: var(--text-muted);\n  font-weight: 500;\n}\n.actions-toolbar {\n  padding: 24px;\n  text-align: center;\n}\n.toolbar-buttons {\n  display: flex;\n  justify-content: center;\n  gap: 16px;\n  margin-top: 18px;\n}\n@media (max-width: 650px) {\n  .badge-photo-and-qr {\n    flex-direction: column;\n    text-align: center;\n  }\n  .detail-row {\n    justify-content: center;\n  }\n  .form-grid {\n    grid-template-columns: 1fr;\n  }\n}\n"] }]
-  }], () => [{ type: AuthService }, { type: VisitorService }, { type: Router }, { type: ActivatedRoute }], null);
+  `, styles: ["/* angular:styles/component:css;1d4f4ca2b358ba49fbcf0d5453914abedb30ef960bcf6b55b201192f6003fd33;/home/kartikey/projects/Enterprise-visiter-management-system/frontend/src/app/components/register/register.component.ts */\n.register-page {\n  padding: 40px 20px 80px;\n  min-height: calc(100vh - 65px);\n  background-color: var(--bg-main);\n}\n.register-container {\n  max-width: 760px;\n  margin: 0 auto;\n}\n.page-header {\n  margin-bottom: 32px;\n}\n.header-pill {\n  display: inline-block;\n  padding: 4px 14px;\n  background-color: var(--olive-100);\n  color: var(--olive-800);\n  border-radius: var(--radius-full);\n  font-size: 12px;\n  font-weight: 700;\n  text-transform: uppercase;\n  letter-spacing: 0.05em;\n  margin-bottom: 12px;\n}\n.page-title {\n  font-size: 32px;\n  margin-bottom: 8px;\n}\n.page-desc {\n  color: var(--text-secondary);\n  font-size: 15px;\n  max-width: 580px;\n  margin: 0 auto;\n}\n.stepper-bar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  margin-bottom: 32px;\n  padding: 0 10px;\n}\n.step-item {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 6px;\n  position: relative;\n  z-index: 2;\n}\n.step-circle {\n  width: 36px;\n  height: 36px;\n  border-radius: 50%;\n  background: var(--bg-surface);\n  border: 2px solid var(--border-strong);\n  color: var(--text-muted);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-weight: 700;\n  font-size: 14px;\n  transition: all var(--transition-normal);\n}\n.step-item.active .step-circle {\n  background: var(--olive-700);\n  border-color: var(--olive-700);\n  color: #FFFFFF;\n  box-shadow: 0 0 0 4px var(--olive-100);\n}\n.step-item.completed .step-circle {\n  background: var(--olive-600);\n  border-color: var(--olive-600);\n  color: #FFFFFF;\n}\n.step-label {\n  font-size: 12px;\n  font-weight: 600;\n  color: var(--text-muted);\n}\n.step-item.active .step-label,\n.step-item.completed .step-label {\n  color: var(--olive-900);\n}\n.step-line {\n  flex: 1;\n  height: 2px;\n  background: var(--border-subtle);\n  margin: 0 8px -18px;\n}\n.step-line.filled {\n  background: var(--olive-500);\n}\n.step-card {\n  padding: 32px;\n  margin-bottom: 24px;\n}\n.card-head {\n  display: flex;\n  align-items: flex-start;\n  gap: 16px;\n  margin-bottom: 24px;\n  padding-bottom: 18px;\n  border-bottom: 1px solid var(--border-subtle);\n}\n.icon-circle {\n  width: 44px;\n  height: 44px;\n  border-radius: 12px;\n  background: var(--olive-100);\n  color: var(--olive-800);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 22px;\n  flex-shrink: 0;\n}\n.input-with-icon {\n  position: relative;\n}\n.input-icon {\n  position: absolute;\n  left: 14px;\n  top: 50%;\n  transform: translateY(-50%);\n  color: var(--text-muted);\n  font-size: 18px;\n}\n.input-with-icon .form-input {\n  padding-left: 42px;\n}\n.btn-block {\n  width: 100%;\n}\n.action-buttons {\n  display: flex;\n  gap: 12px;\n  margin-top: 16px;\n}\n.action-buttons-right {\n  display: flex;\n  justify-content: flex-end;\n  margin-top: 24px;\n}\n.form-grid {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 16px;\n}\n.full-width {\n  grid-column: 1 / -1;\n}\n.otp-input-field {\n  text-align: center;\n  font-size: 24px;\n  letter-spacing: 8px;\n  font-weight: 700;\n  color: var(--olive-900);\n}\n.verified-email-chip {\n  background: var(--bg-surface-alt);\n  padding: 10px 16px;\n  border-radius: var(--radius-md);\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  margin-bottom: 20px;\n  font-size: 13.5px;\n  color: var(--olive-800);\n}\n.btn-link {\n  background: none;\n  border: none;\n  color: var(--olive-700);\n  text-decoration: underline;\n  font-weight: 600;\n  cursor: pointer;\n  margin-left: auto;\n}\n.alert-box {\n  display: flex;\n  align-items: flex-start;\n  gap: 12px;\n  padding: 14px 18px;\n  border-radius: var(--radius-md);\n  margin-bottom: 20px;\n  font-size: 14px;\n}\n.alert-success {\n  background-color: var(--olive-50);\n  border: 1px solid var(--olive-200);\n  color: var(--olive-800);\n}\n.alert-error {\n  background-color: var(--danger-light);\n  border: 1px solid #FFCDD2;\n  color: var(--danger);\n}\n.otp-pill {\n  background: #FFFFFF;\n  padding: 2px 8px;\n  border-radius: var(--radius-full);\n  border: 1px solid var(--olive-300);\n  font-weight: 700;\n  color: var(--olive-800);\n  cursor: pointer;\n  margin-left: 4px;\n}\n.otp-pill:hover {\n  background: var(--olive-100);\n}\n.govt-id-badge-header {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  margin-bottom: 16px;\n}\n.govt-id-logo-box {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-weight: 800;\n  font-size: 18px;\n  color: var(--olive-800);\n}\n.uidai-pill {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  background: #E8F5E9;\n  color: #2E7D32;\n  padding: 4px 12px;\n  border-radius: var(--radius-full);\n  font-size: 12px;\n  font-weight: 600;\n}\n.consent-box {\n  margin: 18px 0;\n  padding: 12px;\n  background: var(--bg-surface-alt);\n  border-radius: var(--radius-md);\n  font-size: 13px;\n}\n.checkbox-container {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  cursor: pointer;\n}\n.helper-text {\n  font-size: 12px;\n  color: var(--text-muted);\n  margin-top: 4px;\n  display: block;\n}\n.govt-id-grid {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 12px;\n  margin-top: 6px;\n}\n.govt-id-option {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 12px 14px;\n  border-radius: var(--radius-md);\n  border: 1.5px solid var(--border-subtle);\n  background: var(--bg-surface);\n  cursor: pointer;\n  text-align: left;\n  transition: all var(--transition-fast);\n  color: var(--text-primary);\n}\n.govt-id-option i {\n  font-size: 22px;\n  color: var(--olive-700);\n  flex-shrink: 0;\n}\n.govt-id-option strong {\n  display: block;\n  font-size: 13px;\n  color: var(--olive-900);\n}\n.govt-id-option small {\n  display: block;\n  font-size: 11px;\n  color: var(--text-muted);\n}\n.govt-id-option:hover {\n  border-color: var(--olive-500);\n  background: var(--olive-50);\n}\n.govt-id-option.selected {\n  border-color: var(--olive-700);\n  background: var(--olive-100);\n  box-shadow: 0 0 0 3px rgba(96, 114, 85, 0.16);\n}\n.id-number-field {\n  font-family: monospace;\n  font-size: 16px;\n  letter-spacing: 1.5px;\n  font-weight: 600;\n}\n.input-valid {\n  border-color: #2E7D32 !important;\n}\n.input-invalid {\n  border-color: #C62828 !important;\n}\n.format-feedback {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 12.5px;\n  font-weight: 600;\n  margin-top: 8px;\n  padding: 8px 12px;\n  border-radius: 8px;\n}\n.format-feedback.valid {\n  background: #E8F5E9;\n  color: #2E7D32;\n}\n.format-feedback.error {\n  background: #FFEBEE;\n  color: #C62828;\n}\n.badge-card-wrapper {\n  background: #FFFFFF;\n  border: 2px solid var(--olive-600);\n  border-radius: var(--radius-xl);\n  overflow: hidden;\n  box-shadow: var(--shadow-xl);\n  margin-bottom: 24px;\n}\n.badge-header {\n  background:\n    linear-gradient(\n      135deg,\n      var(--olive-800),\n      var(--olive-900));\n  color: #F7F7F2;\n  padding: 16px 24px;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n}\n.badge-org {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-family: var(--font-heading);\n  font-weight: 700;\n  font-size: 14px;\n  letter-spacing: 0.08em;\n}\n.badge-body {\n  padding: 32px 28px;\n}\n.badge-photo-and-qr {\n  display: flex;\n  gap: 32px;\n  align-items: center;\n}\n.qr-container {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  padding: 16px;\n  background: var(--bg-surface-alt);\n  border: 1px solid var(--border-strong);\n  border-radius: var(--radius-lg);\n  flex-shrink: 0;\n}\n.qr-image {\n  width: 180px;\n  height: 180px;\n  border-radius: 8px;\n  background: #FFFFFF;\n}\n.qr-subtext {\n  font-size: 11px;\n  font-weight: 600;\n  color: var(--text-muted);\n  margin-top: 8px;\n}\n.pass-code-tag {\n  font-family: monospace;\n  font-weight: 700;\n  color: var(--olive-800);\n  background: #FFFFFF;\n  padding: 2px 8px;\n  border-radius: 4px;\n  margin-top: 6px;\n  font-size: 11.5px;\n  border: 1px solid var(--border-subtle);\n}\n.visitor-details-box {\n  flex: 1;\n}\n.visitor-avatar-large {\n  width: 56px;\n  height: 56px;\n  border-radius: 50%;\n  background: var(--olive-100);\n  color: var(--olive-700);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 28px;\n  margin-bottom: 12px;\n}\n.visitor-fullname {\n  font-size: 24px;\n  margin-bottom: 2px;\n}\n.visitor-org {\n  font-size: 14px;\n  color: var(--text-muted);\n  font-weight: 500;\n  margin-bottom: 12px;\n}\n.kyc-verified-ribbon {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  background: #E8F5E9;\n  color: #2E7D32;\n  padding: 4px 10px;\n  border-radius: var(--radius-full);\n  font-size: 11.5px;\n  font-weight: 600;\n  margin-bottom: 16px;\n}\n.details-list {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  font-size: 13.5px;\n}\n.detail-row {\n  display: flex;\n  gap: 8px;\n}\n.detail-title {\n  font-weight: 600;\n  color: var(--text-secondary);\n  min-width: 112px;\n  flex-shrink: 0;\n}\n.detail-val {\n  color: var(--text-primary);\n  font-weight: 500;\n}\n.badge-footer {\n  background: var(--bg-surface-alt);\n  padding: 12px 24px;\n  border-top: 1px solid var(--border-subtle);\n  display: flex;\n  justify-content: center;\n  gap: 14px;\n  font-size: 12px;\n  color: var(--text-muted);\n  font-weight: 500;\n}\n.actions-toolbar {\n  padding: 24px;\n  text-align: center;\n}\n.toolbar-buttons {\n  display: flex;\n  justify-content: center;\n  gap: 16px;\n  margin-top: 18px;\n}\n@media (max-width: 650px) {\n  .badge-photo-and-qr {\n    flex-direction: column;\n    text-align: center;\n  }\n  .detail-row {\n    justify-content: center;\n  }\n  .form-grid {\n    grid-template-columns: 1fr;\n  }\n  .govt-id-grid {\n    grid-template-columns: 1fr;\n  }\n}\n"] }]
+  }], () => [{ type: AuthService }, { type: VisitorService }, { type: Router }], null);
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(RegisterComponent, { className: "RegisterComponent", filePath: "frontend/src/app/components/register/register.component.ts", lineNumber: 880 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(RegisterComponent, { className: "RegisterComponent", filePath: "frontend/src/app/components/register/register.component.ts", lineNumber: 930 });
 })();
 
 // node_modules/canvas-confetti/dist/confetti.module.mjs
@@ -47510,18 +47669,18 @@ var AdminService = class _AdminService {
 // src/app/components/admin/admin.component.ts
 function AdminComponent_a_18_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "a", 35);
-    \u0275\u0275element(1, "i", 36);
+    \u0275\u0275elementStart(0, "a", 36);
+    \u0275\u0275element(1, "i", 37);
     \u0275\u0275text(2, " Admin Sign In ");
     \u0275\u0275elementEnd();
   }
 }
 function AdminComponent_div_68_div_11_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 63);
-    \u0275\u0275element(1, "div", 64);
-    \u0275\u0275elementStart(2, "div", 65);
-    \u0275\u0275element(3, "i", 66);
+    \u0275\u0275elementStart(0, "div", 64);
+    \u0275\u0275element(1, "div", 65);
+    \u0275\u0275elementStart(2, "div", 66);
+    \u0275\u0275element(3, "i", 67);
     \u0275\u0275elementStart(4, "span");
     \u0275\u0275text(5, "Position Visitor Badge QR Code");
     \u0275\u0275elementEnd()()();
@@ -47530,13 +47689,13 @@ function AdminComponent_div_68_div_11_Template(rf, ctx) {
 function AdminComponent_div_68_button_13_Template(rf, ctx) {
   if (rf & 1) {
     const _r2 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "button", 67);
+    \u0275\u0275elementStart(0, "button", 68);
     \u0275\u0275listener("click", function AdminComponent_div_68_button_13_Template_button_click_0_listener() {
       \u0275\u0275restoreView(_r2);
       const ctx_r2 = \u0275\u0275nextContext(2);
       return \u0275\u0275resetView(ctx_r2.startCameraScan());
     });
-    \u0275\u0275element(1, "i", 68);
+    \u0275\u0275element(1, "i", 69);
     \u0275\u0275text(2, " Turn On Web Camera Scanner ");
     \u0275\u0275elementEnd();
   }
@@ -47544,98 +47703,176 @@ function AdminComponent_div_68_button_13_Template(rf, ctx) {
 function AdminComponent_div_68_button_14_Template(rf, ctx) {
   if (rf & 1) {
     const _r4 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "button", 69);
+    \u0275\u0275elementStart(0, "button", 70);
     \u0275\u0275listener("click", function AdminComponent_div_68_button_14_Template_button_click_0_listener() {
       \u0275\u0275restoreView(_r4);
       const ctx_r2 = \u0275\u0275nextContext(2);
       return \u0275\u0275resetView(ctx_r2.stopCameraScan());
     });
-    \u0275\u0275element(1, "i", 70);
+    \u0275\u0275element(1, "i", 71);
     \u0275\u0275text(2, " Stop Camera Scanner ");
     \u0275\u0275elementEnd();
   }
 }
 function AdminComponent_div_68_i_22_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "i", 71);
+    \u0275\u0275element(0, "i", 72);
   }
 }
 function AdminComponent_div_68_i_23_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "i", 72);
+    \u0275\u0275element(0, "i", 73);
+  }
+}
+function AdminComponent_div_68_div_32_ng_container_21_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementContainerStart(0);
+    \u0275\u0275text(1);
+    \u0275\u0275elementContainerEnd();
+  }
+  if (rf & 2) {
+    const ctx_r2 = \u0275\u0275nextContext(3);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate2(" ", ctx_r2.getGovtIdLabel(ctx_r2.scanResult.govtIdType), " (", ctx_r2.scanResult.govtIdMasked, ") ");
+  }
+}
+function AdminComponent_div_68_div_32_ng_template_22_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275text(0, "Not Verified");
+  }
+}
+function AdminComponent_div_68_div_32_ng_container_29_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementContainerStart(0);
+    \u0275\u0275text(1);
+    \u0275\u0275elementContainerEnd();
+  }
+  if (rf & 2) {
+    const ctx_r2 = \u0275\u0275nextContext(3);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" \u2022 ", ctx_r2.scanResult.visitorEmail, "");
+  }
+}
+function AdminComponent_div_68_div_32_ng_container_45_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementContainerStart(0);
+    \u0275\u0275text(1);
+    \u0275\u0275elementContainerEnd();
+  }
+  if (rf & 2) {
+    const ctx_r2 = \u0275\u0275nextContext(3);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" (", ctx_r2.scanResult.hostDesignation, ")");
+  }
+}
+function AdminComponent_div_68_div_32_div_46_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 81)(1, "span", 82);
+    \u0275\u0275text(2, "Host Location:");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(3, "span", 84);
+    \u0275\u0275text(4);
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const ctx_r2 = \u0275\u0275nextContext(3);
+    \u0275\u0275advance(4);
+    \u0275\u0275textInterpolate(ctx_r2.scanResult.hostCabin || ctx_r2.scanResult.hostDepartment);
   }
 }
 function AdminComponent_div_68_div_32_Template(rf, ctx) {
   if (rf & 1) {
     const _r5 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 73)(1, "div", 74)(2, "div", 75);
+    \u0275\u0275elementStart(0, "div", 74)(1, "div", 75)(2, "div", 76);
     \u0275\u0275element(3, "i");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(4, "div")(5, "h3", 76);
+    \u0275\u0275elementStart(4, "div")(5, "h3", 77);
     \u0275\u0275text(6);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(7, "span", 77);
-    \u0275\u0275element(8, "i", 78);
+    \u0275\u0275elementStart(7, "span", 78);
+    \u0275\u0275element(8, "i", 79);
     \u0275\u0275text(9);
     \u0275\u0275pipe(10, "date");
     \u0275\u0275elementEnd()()();
-    \u0275\u0275elementStart(11, "div", 79)(12, "div", 80)(13, "span", 81);
+    \u0275\u0275elementStart(11, "div", 80)(12, "div", 81)(13, "span", 82);
     \u0275\u0275text(14, "Visitor:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(15, "span", 82);
+    \u0275\u0275elementStart(15, "span", 83);
     \u0275\u0275text(16);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(17, "div", 80)(18, "span", 81);
-    \u0275\u0275text(19, "Company:");
+    \u0275\u0275elementStart(17, "div", 81)(18, "span", 82);
+    \u0275\u0275text(19, "Visitor ID:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(20, "span", 83);
-    \u0275\u0275text(21);
+    \u0275\u0275elementStart(20, "span", 84);
+    \u0275\u0275template(21, AdminComponent_div_68_div_32_ng_container_21_Template, 2, 2, "ng-container", 85)(22, AdminComponent_div_68_div_32_ng_template_22_Template, 1, 0, "ng-template", null, 0, \u0275\u0275templateRefExtractor);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(22, "div", 80)(23, "span", 81);
-    \u0275\u0275text(24, "Host:");
+    \u0275\u0275elementStart(24, "div", 81)(25, "span", 82);
+    \u0275\u0275text(26, "Contact Details:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(25, "span", 83);
-    \u0275\u0275text(26);
+    \u0275\u0275elementStart(27, "span", 84);
+    \u0275\u0275text(28);
+    \u0275\u0275template(29, AdminComponent_div_68_div_32_ng_container_29_Template, 2, 1, "ng-container", 86);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(27, "div", 80)(28, "span", 81);
-    \u0275\u0275text(29, "Pass Code:");
+    \u0275\u0275elementStart(30, "div", 81)(31, "span", 82);
+    \u0275\u0275text(32, "Purpose of Meeting:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(30, "span", 84);
-    \u0275\u0275text(31);
+    \u0275\u0275elementStart(33, "span", 84);
+    \u0275\u0275text(34);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(32, "div", 80)(33, "span", 81);
-    \u0275\u0275text(34, "Scanned By Admin:");
+    \u0275\u0275elementStart(35, "div", 81)(36, "span", 82);
+    \u0275\u0275text(37, "Company:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(35, "span", 83);
-    \u0275\u0275text(36);
+    \u0275\u0275elementStart(38, "span", 84);
+    \u0275\u0275text(39);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(37, "div", 80)(38, "span", 81);
-    \u0275\u0275text(39, "Scan Timestamp:");
+    \u0275\u0275elementStart(40, "div", 81)(41, "span", 82);
+    \u0275\u0275text(42, "Host:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(40, "span", 85);
-    \u0275\u0275text(41);
-    \u0275\u0275pipe(42, "date");
+    \u0275\u0275elementStart(43, "span", 84);
+    \u0275\u0275text(44);
+    \u0275\u0275template(45, AdminComponent_div_68_div_32_ng_container_45_Template, 2, 1, "ng-container", 86);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(43, "div", 80)(44, "span", 81);
-    \u0275\u0275text(45, "Gate / Terminal:");
+    \u0275\u0275template(46, AdminComponent_div_68_div_32_div_46_Template, 5, 1, "div", 87);
+    \u0275\u0275elementStart(47, "div", 81)(48, "span", 82);
+    \u0275\u0275text(49, "Pass Code:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(46, "span", 83);
-    \u0275\u0275text(47);
+    \u0275\u0275elementStart(50, "span", 88);
+    \u0275\u0275text(51);
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(52, "div", 81)(53, "span", 82);
+    \u0275\u0275text(54, "Scanned By Admin:");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(55, "span", 84);
+    \u0275\u0275text(56);
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(57, "div", 81)(58, "span", 82);
+    \u0275\u0275text(59, "Scan Timestamp:");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(60, "span", 89);
+    \u0275\u0275text(61);
+    \u0275\u0275pipe(62, "date");
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(63, "div", 81)(64, "span", 82);
+    \u0275\u0275text(65, "Gate / Terminal:");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(66, "span", 84);
+    \u0275\u0275text(67);
     \u0275\u0275elementEnd()()();
-    \u0275\u0275elementStart(48, "div", 86)(49, "div", 87);
-    \u0275\u0275element(50, "i", 88);
-    \u0275\u0275text(51, " Verified & Check-in Stored ");
+    \u0275\u0275elementStart(68, "div", 90)(69, "div", 91);
+    \u0275\u0275element(70, "i", 92);
+    \u0275\u0275text(71, " Verified & Check-in Stored ");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(52, "button", 89);
-    \u0275\u0275listener("click", function AdminComponent_div_68_div_32_Template_button_click_52_listener() {
+    \u0275\u0275elementStart(72, "button", 93);
+    \u0275\u0275listener("click", function AdminComponent_div_68_div_32_Template_button_click_72_listener() {
       \u0275\u0275restoreView(_r5);
       const ctx_r2 = \u0275\u0275nextContext(2);
       return \u0275\u0275resetView(ctx_r2.scanResult = null);
     });
-    \u0275\u0275text(53, "Clear Result");
+    \u0275\u0275text(73, "Clear Result");
     \u0275\u0275elementEnd()()();
   }
   if (rf & 2) {
+    const noGovtId_r6 = \u0275\u0275reference(23);
     const ctx_r2 = \u0275\u0275nextContext(2);
     \u0275\u0275property("ngClass", ctx_r2.scanResult.success ? "success-border" : "error-border");
     \u0275\u0275advance(2);
@@ -47645,44 +47882,56 @@ function AdminComponent_div_68_div_32_Template(rf, ctx) {
     \u0275\u0275advance(3);
     \u0275\u0275textInterpolate(ctx_r2.scanResult.actionType === "CHECKED_IN" ? "Check-In Successful" : "Check-Out Recorded");
     \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate1(" Stored in MySQL at ", \u0275\u0275pipeBind2(10, 13, ctx_r2.scanResult.scanDateTime, "mediumTime"), " ");
+    \u0275\u0275textInterpolate1(" Stored in MySQL at ", \u0275\u0275pipeBind2(10, 20, ctx_r2.scanResult.scanDateTime, "mediumTime"), " ");
     \u0275\u0275advance(7);
     \u0275\u0275textInterpolate(ctx_r2.scanResult.visitorName);
     \u0275\u0275advance(5);
+    \u0275\u0275property("ngIf", ctx_r2.scanResult.govtIdVerified && ctx_r2.scanResult.govtIdMasked)("ngIfElse", noGovtId_r6);
+    \u0275\u0275advance(7);
+    \u0275\u0275textInterpolate1(" ", ctx_r2.scanResult.visitorPhone || "N/A", " ");
+    \u0275\u0275advance();
+    \u0275\u0275property("ngIf", ctx_r2.scanResult.visitorEmail);
+    \u0275\u0275advance(5);
+    \u0275\u0275textInterpolate(ctx_r2.scanResult.purpose || "N/A");
+    \u0275\u0275advance(5);
     \u0275\u0275textInterpolate(ctx_r2.scanResult.company);
     \u0275\u0275advance(5);
-    \u0275\u0275textInterpolate(ctx_r2.scanResult.hostName);
+    \u0275\u0275textInterpolate1(" ", ctx_r2.scanResult.hostName, "");
+    \u0275\u0275advance();
+    \u0275\u0275property("ngIf", ctx_r2.scanResult.hostDesignation);
+    \u0275\u0275advance();
+    \u0275\u0275property("ngIf", ctx_r2.scanResult.hostCabin || ctx_r2.scanResult.hostDepartment);
     \u0275\u0275advance(5);
     \u0275\u0275textInterpolate(ctx_r2.scanResult.passCode);
     \u0275\u0275advance(5);
     \u0275\u0275textInterpolate(ctx_r2.scanResult.scannedByAdmin);
     \u0275\u0275advance(5);
-    \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(42, 16, ctx_r2.scanResult.scanDateTime, "dd MMM yyyy, hh:mm:ss a"));
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(62, 23, ctx_r2.scanResult.scanDateTime, "dd MMM yyyy, hh:mm:ss a"));
     \u0275\u0275advance(6);
     \u0275\u0275textInterpolate(ctx_r2.scanResult.terminalLocation);
   }
 }
 function AdminComponent_div_68_div_33_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 90)(1, "div", 91);
-    \u0275\u0275element(2, "i", 92);
+    \u0275\u0275elementStart(0, "div", 94)(1, "div", 95);
+    \u0275\u0275element(2, "i", 96);
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(3, "h3");
     \u0275\u0275text(4, "Awaiting Visitor Badge Scan");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(5, "p", 6);
+    \u0275\u0275elementStart(5, "p", 7);
     \u0275\u0275text(6, " Scan visitor QR Code via camera or type pass code to automatically log arrival date, time, and admin credentials in MySQL. ");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(7, "div", 93)(8, "div");
-    \u0275\u0275element(9, "i", 94);
+    \u0275\u0275elementStart(7, "div", 97)(8, "div");
+    \u0275\u0275element(9, "i", 98);
     \u0275\u0275text(10, " Real-time host notification");
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(11, "div");
-    \u0275\u0275element(12, "i", 94);
+    \u0275\u0275element(12, "i", 98);
     \u0275\u0275text(13, " Instant timestamped check-in record");
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(14, "div");
-    \u0275\u0275element(15, "i", 94);
+    \u0275\u0275element(15, "i", 98);
     \u0275\u0275text(16, " Tamper-proof audit trail");
     \u0275\u0275elementEnd()()();
   }
@@ -47690,24 +47939,24 @@ function AdminComponent_div_68_div_33_Template(rf, ctx) {
 function AdminComponent_div_68_Template(rf, ctx) {
   if (rf & 1) {
     const _r1 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 37)(1, "div", 38)(2, "div", 39)(3, "div", 40)(4, "h3");
-    \u0275\u0275element(5, "i", 41);
+    \u0275\u0275elementStart(0, "div", 38)(1, "div", 39)(2, "div", 40)(3, "div", 41)(4, "h3");
+    \u0275\u0275element(5, "i", 42);
     \u0275\u0275text(6, " Optical QR Scanner");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(7, "span", 42);
+    \u0275\u0275elementStart(7, "span", 43);
     \u0275\u0275text(8, "READY TO SCAN");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(9, "div", 43);
-    \u0275\u0275element(10, "div", 44);
-    \u0275\u0275template(11, AdminComponent_div_68_div_11_Template, 6, 0, "div", 45);
+    \u0275\u0275elementStart(9, "div", 44);
+    \u0275\u0275element(10, "div", 45);
+    \u0275\u0275template(11, AdminComponent_div_68_div_11_Template, 6, 0, "div", 46);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(12, "div", 46);
-    \u0275\u0275template(13, AdminComponent_div_68_button_13_Template, 3, 0, "button", 47)(14, AdminComponent_div_68_button_14_Template, 3, 0, "button", 48);
+    \u0275\u0275elementStart(12, "div", 47);
+    \u0275\u0275template(13, AdminComponent_div_68_button_13_Template, 3, 0, "button", 48)(14, AdminComponent_div_68_button_14_Template, 3, 0, "button", 49);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(15, "div", 49)(16, "div", 50)(17, "span");
+    \u0275\u0275elementStart(15, "div", 50)(16, "div", 51)(17, "span");
     \u0275\u0275text(18, "OR ENTER / TEST PASS CODE");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(19, "div", 51)(20, "input", 52);
+    \u0275\u0275elementStart(19, "div", 52)(20, "input", 53);
     \u0275\u0275twoWayListener("ngModelChange", function AdminComponent_div_68_Template_input_ngModelChange_20_listener($event) {
       \u0275\u0275restoreView(_r1);
       const ctx_r2 = \u0275\u0275nextContext();
@@ -47720,28 +47969,28 @@ function AdminComponent_div_68_Template(rf, ctx) {
       return \u0275\u0275resetView(ctx_r2.processScan(ctx_r2.manualCodeInput));
     });
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(21, "button", 53);
+    \u0275\u0275elementStart(21, "button", 54);
     \u0275\u0275listener("click", function AdminComponent_div_68_Template_button_click_21_listener() {
       \u0275\u0275restoreView(_r1);
       const ctx_r2 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r2.processScan(ctx_r2.manualCodeInput));
     });
-    \u0275\u0275template(22, AdminComponent_div_68_i_22_Template, 1, 0, "i", 54)(23, AdminComponent_div_68_i_23_Template, 1, 0, "i", 55);
+    \u0275\u0275template(22, AdminComponent_div_68_i_22_Template, 1, 0, "i", 55)(23, AdminComponent_div_68_i_23_Template, 1, 0, "i", 56);
     \u0275\u0275elementStart(24, "span");
     \u0275\u0275text(25, "Scan");
     \u0275\u0275elementEnd()()();
-    \u0275\u0275elementStart(26, "div", 56)(27, "label", 57);
-    \u0275\u0275element(28, "i", 58);
+    \u0275\u0275elementStart(26, "div", 57)(27, "label", 58);
+    \u0275\u0275element(28, "i", 59);
     \u0275\u0275text(29, " Upload QR Code Image to Scan ");
-    \u0275\u0275elementStart(30, "input", 59);
+    \u0275\u0275elementStart(30, "input", 60);
     \u0275\u0275listener("change", function AdminComponent_div_68_Template_input_change_30_listener($event) {
       \u0275\u0275restoreView(_r1);
       const ctx_r2 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r2.onFileSelected($event));
     });
     \u0275\u0275elementEnd()()()()();
-    \u0275\u0275elementStart(31, "div", 60);
-    \u0275\u0275template(32, AdminComponent_div_68_div_32_Template, 54, 19, "div", 61)(33, AdminComponent_div_68_div_33_Template, 17, 0, "div", 62);
+    \u0275\u0275elementStart(31, "div", 61);
+    \u0275\u0275template(32, AdminComponent_div_68_div_32_Template, 74, 26, "div", 62)(33, AdminComponent_div_68_div_33_Template, 17, 0, "div", 63);
     \u0275\u0275elementEnd()()();
   }
   if (rf & 2) {
@@ -47774,14 +48023,14 @@ function AdminComponent_div_69_tr_33_span_14_Template(rf, ctx) {
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const record_r7 = \u0275\u0275nextContext().$implicit;
+    const record_r8 = \u0275\u0275nextContext().$implicit;
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(2, 1, record_r7.checkOutTime, "hh:mm:ss a"));
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(2, 1, record_r8.checkOutTime, "hh:mm:ss a"));
   }
 }
 function AdminComponent_div_69_tr_33_span_15_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "span", 107);
+    \u0275\u0275elementStart(0, "span", 110);
     \u0275\u0275text(1, "INSIDE");
     \u0275\u0275elementEnd();
   }
@@ -47791,21 +48040,21 @@ function AdminComponent_div_69_tr_33_Template(rf, ctx) {
     \u0275\u0275elementStart(0, "tr")(1, "td");
     \u0275\u0275text(2);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "td", 102);
+    \u0275\u0275elementStart(3, "td", 105);
     \u0275\u0275text(4);
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(5, "td");
     \u0275\u0275text(6);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(7, "td")(8, "span", 103);
+    \u0275\u0275elementStart(7, "td")(8, "span", 106);
     \u0275\u0275text(9);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(10, "td", 104);
+    \u0275\u0275elementStart(10, "td", 107);
     \u0275\u0275text(11);
     \u0275\u0275pipe(12, "date");
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(13, "td");
-    \u0275\u0275template(14, AdminComponent_div_69_tr_33_span_14_Template, 3, 4, "span", 101)(15, AdminComponent_div_69_tr_33_span_15_Template, 2, 0, "span", 105);
+    \u0275\u0275template(14, AdminComponent_div_69_tr_33_span_14_Template, 3, 4, "span", 86)(15, AdminComponent_div_69_tr_33_span_15_Template, 2, 0, "span", 108);
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(16, "td");
     \u0275\u0275text(17);
@@ -47813,62 +48062,62 @@ function AdminComponent_div_69_tr_33_Template(rf, ctx) {
     \u0275\u0275elementStart(18, "td");
     \u0275\u0275text(19);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(20, "td")(21, "span", 106);
+    \u0275\u0275elementStart(20, "td")(21, "span", 109);
     \u0275\u0275text(22);
     \u0275\u0275elementEnd()()();
   }
   if (rf & 2) {
-    const record_r7 = ctx.$implicit;
+    const record_r8 = ctx.$implicit;
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate1("#", record_r7.id, "");
+    \u0275\u0275textInterpolate1("#", record_r8.id, "");
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate(record_r7.pass.visitorName || "Visitor");
+    \u0275\u0275textInterpolate(record_r8.pass.visitorName || "Visitor");
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate(record_r7.pass.company || "N/A");
+    \u0275\u0275textInterpolate(record_r8.pass.company || "N/A");
     \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate(record_r7.pass.passCode);
+    \u0275\u0275textInterpolate(record_r8.pass.passCode);
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(12, 11, record_r7.checkInTime, "dd MMM yyyy, hh:mm:ss a"));
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(12, 11, record_r8.checkInTime, "dd MMM yyyy, hh:mm:ss a"));
     \u0275\u0275advance(3);
-    \u0275\u0275property("ngIf", record_r7.checkOutTime);
+    \u0275\u0275property("ngIf", record_r8.checkOutTime);
     \u0275\u0275advance();
-    \u0275\u0275property("ngIf", !record_r7.checkOutTime);
+    \u0275\u0275property("ngIf", !record_r8.checkOutTime);
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate(record_r7.scannedByAdmin);
+    \u0275\u0275textInterpolate(record_r8.scannedByAdmin);
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate(record_r7.terminalLocation);
+    \u0275\u0275textInterpolate(record_r8.terminalLocation);
     \u0275\u0275advance(2);
-    \u0275\u0275property("ngClass", record_r7.checkOutTime ? "badge-checkedout" : "badge-checkedin");
+    \u0275\u0275property("ngClass", record_r8.checkOutTime ? "badge-checkedout" : "badge-checkedin");
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate1(" ", record_r7.checkOutTime ? "COMPLETED" : "CHECKED IN", " ");
+    \u0275\u0275textInterpolate1(" ", record_r8.checkOutTime ? "COMPLETED" : "CHECKED IN", " ");
   }
 }
 function AdminComponent_div_69_tr_34_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "tr")(1, "td", 108);
+    \u0275\u0275elementStart(0, "tr")(1, "td", 111);
     \u0275\u0275text(2, " No check-in scans recorded yet. Scan a visitor badge above! ");
     \u0275\u0275elementEnd()();
   }
 }
 function AdminComponent_div_69_Template(rf, ctx) {
   if (rf & 1) {
-    const _r6 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 95)(1, "div", 96)(2, "div")(3, "h3");
+    const _r7 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 99)(1, "div", 100)(2, "div")(3, "h3");
     \u0275\u0275text(4, "Check-In Scan History");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(5, "p", 6);
+    \u0275\u0275elementStart(5, "p", 7);
     \u0275\u0275text(6, "Real-time scan logs with date, time, admin operator, and terminal gate.");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(7, "button", 89);
+    \u0275\u0275elementStart(7, "button", 93);
     \u0275\u0275listener("click", function AdminComponent_div_69_Template_button_click_7_listener() {
-      \u0275\u0275restoreView(_r6);
+      \u0275\u0275restoreView(_r7);
       const ctx_r2 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r2.loadCheckInHistory());
     });
-    \u0275\u0275element(8, "i", 97);
+    \u0275\u0275element(8, "i", 101);
     \u0275\u0275text(9, " Refresh History ");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(10, "div", 98)(11, "table", 99)(12, "thead")(13, "tr")(14, "th");
+    \u0275\u0275elementStart(10, "div", 102)(11, "table", 103)(12, "thead")(13, "tr")(14, "th");
     \u0275\u0275text(15, "ID");
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(16, "th");
@@ -47896,7 +48145,7 @@ function AdminComponent_div_69_Template(rf, ctx) {
     \u0275\u0275text(31, "Status");
     \u0275\u0275elementEnd()()();
     \u0275\u0275elementStart(32, "tbody");
-    \u0275\u0275template(33, AdminComponent_div_69_tr_33_Template, 23, 14, "tr", 100)(34, AdminComponent_div_69_tr_34_Template, 3, 0, "tr", 101);
+    \u0275\u0275template(33, AdminComponent_div_69_tr_33_Template, 23, 14, "tr", 104)(34, AdminComponent_div_69_tr_34_Template, 3, 0, "tr", 86);
     \u0275\u0275elementEnd()()()();
   }
   if (rf & 2) {
@@ -47909,25 +48158,30 @@ function AdminComponent_div_69_Template(rf, ctx) {
 }
 function AdminComponent_div_70_tr_31_span_17_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "span", 116);
-    \u0275\u0275element(1, "i", 117);
-    \u0275\u0275text(2, " Aadhaar Verified ");
+    \u0275\u0275elementStart(0, "span", 119);
+    \u0275\u0275element(1, "i", 120);
+    \u0275\u0275text(2);
     \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const pass_r11 = \u0275\u0275nextContext().$implicit;
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1(" ", pass_r11.govtIdType || "Govt. ID", " Verified ");
   }
 }
 function AdminComponent_div_70_tr_31_span_18_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "span", 118);
-    \u0275\u0275text(1, "Pending KYC");
+    \u0275\u0275elementStart(0, "span", 121);
+    \u0275\u0275text(1, "Pending ID Verification");
     \u0275\u0275elementEnd();
   }
 }
 function AdminComponent_div_70_tr_31_button_24_Template(rf, ctx) {
   if (rf & 1) {
-    const _r10 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "button", 119);
+    const _r12 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 122);
     \u0275\u0275listener("click", function AdminComponent_div_70_tr_31_button_24_Template_button_click_0_listener() {
-      \u0275\u0275restoreView(_r10);
+      \u0275\u0275restoreView(_r12);
       const pass_r11 = \u0275\u0275nextContext().$implicit;
       const ctx_r2 = \u0275\u0275nextContext(2);
       return \u0275\u0275resetView(ctx_r2.adminPassDecision(pass_r11.id, "APPROVED"));
@@ -47938,10 +48192,10 @@ function AdminComponent_div_70_tr_31_button_24_Template(rf, ctx) {
 }
 function AdminComponent_div_70_tr_31_button_25_Template(rf, ctx) {
   if (rf & 1) {
-    const _r12 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "button", 120);
+    const _r13 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 123);
     \u0275\u0275listener("click", function AdminComponent_div_70_tr_31_button_25_Template_button_click_0_listener() {
-      \u0275\u0275restoreView(_r12);
+      \u0275\u0275restoreView(_r13);
       const pass_r11 = \u0275\u0275nextContext().$implicit;
       const ctx_r2 = \u0275\u0275nextContext(2);
       return \u0275\u0275resetView(ctx_r2.adminPassDecision(pass_r11.id, "REJECTED"));
@@ -47952,11 +48206,11 @@ function AdminComponent_div_70_tr_31_button_25_Template(rf, ctx) {
 }
 function AdminComponent_div_70_tr_31_Template(rf, ctx) {
   if (rf & 1) {
-    const _r9 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "tr")(1, "td")(2, "span", 103);
+    const _r10 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "tr")(1, "td")(2, "span", 106);
     \u0275\u0275text(3);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(4, "td")(5, "div", 109)(6, "strong");
+    \u0275\u0275elementStart(4, "td")(5, "div", 112)(6, "strong");
     \u0275\u0275text(7);
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(8, "small");
@@ -47972,16 +48226,16 @@ function AdminComponent_div_70_tr_31_Template(rf, ctx) {
     \u0275\u0275text(15);
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(16, "td");
-    \u0275\u0275template(17, AdminComponent_div_70_tr_31_span_17_Template, 3, 0, "span", 110)(18, AdminComponent_div_70_tr_31_span_18_Template, 2, 0, "span", 111);
+    \u0275\u0275template(17, AdminComponent_div_70_tr_31_span_17_Template, 3, 1, "span", 113)(18, AdminComponent_div_70_tr_31_span_18_Template, 2, 0, "span", 114);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(19, "td")(20, "span", 106);
+    \u0275\u0275elementStart(19, "td")(20, "span", 109);
     \u0275\u0275text(21);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(22, "td")(23, "div", 112);
-    \u0275\u0275template(24, AdminComponent_div_70_tr_31_button_24_Template, 2, 0, "button", 113)(25, AdminComponent_div_70_tr_31_button_25_Template, 2, 0, "button", 114);
-    \u0275\u0275elementStart(26, "button", 115);
+    \u0275\u0275elementStart(22, "td")(23, "div", 115);
+    \u0275\u0275template(24, AdminComponent_div_70_tr_31_button_24_Template, 2, 0, "button", 116)(25, AdminComponent_div_70_tr_31_button_25_Template, 2, 0, "button", 117);
+    \u0275\u0275elementStart(26, "button", 118);
     \u0275\u0275listener("click", function AdminComponent_div_70_tr_31_Template_button_click_26_listener() {
-      const pass_r11 = \u0275\u0275restoreView(_r9).$implicit;
+      const pass_r11 = \u0275\u0275restoreView(_r10).$implicit;
       const ctx_r2 = \u0275\u0275nextContext(2);
       return \u0275\u0275resetView(ctx_r2.simulateScanFromTable(pass_r11.passCode));
     });
@@ -48004,9 +48258,9 @@ function AdminComponent_div_70_tr_31_Template(rf, ctx) {
     \u0275\u0275advance(2);
     \u0275\u0275textInterpolate(pass_r11.visitDate);
     \u0275\u0275advance(2);
-    \u0275\u0275property("ngIf", pass_r11.aadhaarVerified);
+    \u0275\u0275property("ngIf", pass_r11.govtIdVerified);
     \u0275\u0275advance();
-    \u0275\u0275property("ngIf", !pass_r11.aadhaarVerified);
+    \u0275\u0275property("ngIf", !pass_r11.govtIdVerified);
     \u0275\u0275advance(2);
     \u0275\u0275property("ngClass", ctx_r2.getStatusBadgeClass(pass_r11.status));
     \u0275\u0275advance();
@@ -48019,23 +48273,23 @@ function AdminComponent_div_70_tr_31_Template(rf, ctx) {
 }
 function AdminComponent_div_70_Template(rf, ctx) {
   if (rf & 1) {
-    const _r8 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 95)(1, "div", 96)(2, "div")(3, "h3");
+    const _r9 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 99)(1, "div", 100)(2, "div")(3, "h3");
     \u0275\u0275text(4, "All Enterprise Visitor Passes");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(5, "p", 6);
+    \u0275\u0275elementStart(5, "p", 7);
     \u0275\u0275text(6, "Manage visitor requests, check identity KYC status, and override approval decisions.");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(7, "button", 89);
+    \u0275\u0275elementStart(7, "button", 93);
     \u0275\u0275listener("click", function AdminComponent_div_70_Template_button_click_7_listener() {
-      \u0275\u0275restoreView(_r8);
+      \u0275\u0275restoreView(_r9);
       const ctx_r2 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r2.loadAllPasses());
     });
-    \u0275\u0275element(8, "i", 97);
+    \u0275\u0275element(8, "i", 101);
     \u0275\u0275text(9, " Refresh ");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(10, "div", 98)(11, "table", 99)(12, "thead")(13, "tr")(14, "th");
+    \u0275\u0275elementStart(10, "div", 102)(11, "table", 103)(12, "thead")(13, "tr")(14, "th");
     \u0275\u0275text(15, "Pass Code");
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(16, "th");
@@ -48060,7 +48314,7 @@ function AdminComponent_div_70_Template(rf, ctx) {
     \u0275\u0275text(29, "Actions");
     \u0275\u0275elementEnd()()();
     \u0275\u0275elementStart(30, "tbody");
-    \u0275\u0275template(31, AdminComponent_div_70_tr_31_Template, 28, 12, "tr", 100);
+    \u0275\u0275template(31, AdminComponent_div_70_tr_31_Template, 28, 12, "tr", 104);
     \u0275\u0275elementEnd()()()();
   }
   if (rf & 2) {
@@ -48071,14 +48325,14 @@ function AdminComponent_div_70_Template(rf, ctx) {
 }
 function AdminComponent_div_71_tr_23_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "tr")(1, "td", 118);
+    \u0275\u0275elementStart(0, "tr")(1, "td", 121);
     \u0275\u0275text(2);
     \u0275\u0275pipe(3, "date");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(4, "td")(5, "span", 121);
+    \u0275\u0275elementStart(4, "td")(5, "span", 124);
     \u0275\u0275text(6);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(7, "td", 102);
+    \u0275\u0275elementStart(7, "td", 105);
     \u0275\u0275text(8);
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(9, "td");
@@ -48086,36 +48340,36 @@ function AdminComponent_div_71_tr_23_Template(rf, ctx) {
     \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
-    const log_r14 = ctx.$implicit;
+    const log_r15 = ctx.$implicit;
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(3, 4, log_r14.timestamp, "dd MMM yyyy, hh:mm:ss a"));
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(3, 4, log_r15.timestamp, "dd MMM yyyy, hh:mm:ss a"));
     \u0275\u0275advance(4);
-    \u0275\u0275textInterpolate(log_r14.action);
+    \u0275\u0275textInterpolate(log_r15.action);
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate(log_r14.performedBy);
+    \u0275\u0275textInterpolate(log_r15.performedBy);
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate(log_r14.details);
+    \u0275\u0275textInterpolate(log_r15.details);
   }
 }
 function AdminComponent_div_71_Template(rf, ctx) {
   if (rf & 1) {
-    const _r13 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 95)(1, "div", 96)(2, "div")(3, "h3");
+    const _r14 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 99)(1, "div", 100)(2, "div")(3, "h3");
     \u0275\u0275text(4, "Security & Compliance Audit Trail");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(5, "p", 6);
+    \u0275\u0275elementStart(5, "p", 7);
     \u0275\u0275text(6, "Immutable log of authentications, KYC verifications, scans, and approvals.");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(7, "button", 89);
+    \u0275\u0275elementStart(7, "button", 93);
     \u0275\u0275listener("click", function AdminComponent_div_71_Template_button_click_7_listener() {
-      \u0275\u0275restoreView(_r13);
+      \u0275\u0275restoreView(_r14);
       const ctx_r2 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r2.loadAuditLogs());
     });
-    \u0275\u0275element(8, "i", 97);
+    \u0275\u0275element(8, "i", 101);
     \u0275\u0275text(9, " Refresh ");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(10, "div", 98)(11, "table", 99)(12, "thead")(13, "tr")(14, "th");
+    \u0275\u0275elementStart(10, "div", 102)(11, "table", 103)(12, "thead")(13, "tr")(14, "th");
     \u0275\u0275text(15, "Timestamp");
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(16, "th");
@@ -48128,7 +48382,7 @@ function AdminComponent_div_71_Template(rf, ctx) {
     \u0275\u0275text(21, "Audit Details");
     \u0275\u0275elementEnd()()();
     \u0275\u0275elementStart(22, "tbody");
-    \u0275\u0275template(23, AdminComponent_div_71_tr_23_Template, 11, 7, "tr", 100);
+    \u0275\u0275template(23, AdminComponent_div_71_tr_23_Template, 11, 7, "tr", 104);
     \u0275\u0275elementEnd()()()();
   }
   if (rf & 2) {
@@ -48139,9 +48393,9 @@ function AdminComponent_div_71_Template(rf, ctx) {
 }
 function AdminComponent_div_72_div_14_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 127);
+    \u0275\u0275elementStart(0, "div", 130);
     \u0275\u0275element(1, "i");
-    \u0275\u0275elementStart(2, "div", 128)(3, "p");
+    \u0275\u0275elementStart(2, "div", 131)(3, "p");
     \u0275\u0275text(4);
     \u0275\u0275elementEnd()()();
   }
@@ -48156,137 +48410,137 @@ function AdminComponent_div_72_div_14_Template(rf, ctx) {
 }
 function AdminComponent_div_72_div_15_i_49_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "i", 71);
+    \u0275\u0275element(0, "i", 72);
   }
 }
 function AdminComponent_div_72_div_15_Template(rf, ctx) {
   if (rf & 1) {
-    const _r16 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 129)(1, "div", 130)(2, "div", 131)(3, "h3");
+    const _r17 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 132)(1, "div", 133)(2, "div", 134)(3, "h3");
     \u0275\u0275text(4);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(5, "button", 132);
+    \u0275\u0275elementStart(5, "button", 135);
     \u0275\u0275listener("click", function AdminComponent_div_72_div_15_Template_button_click_5_listener() {
-      \u0275\u0275restoreView(_r16);
+      \u0275\u0275restoreView(_r17);
       const ctx_r2 = \u0275\u0275nextContext(2);
       return \u0275\u0275resetView(ctx_r2.cancelHostModal());
     });
-    \u0275\u0275element(6, "i", 133);
+    \u0275\u0275element(6, "i", 136);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(7, "div", 134)(8, "div", 135)(9, "label", 136);
+    \u0275\u0275elementStart(7, "div", 137)(8, "div", 138)(9, "label", 139);
     \u0275\u0275text(10, "First Name *");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(11, "input", 137);
+    \u0275\u0275elementStart(11, "input", 140);
     \u0275\u0275twoWayListener("ngModelChange", function AdminComponent_div_72_div_15_Template_input_ngModelChange_11_listener($event) {
-      \u0275\u0275restoreView(_r16);
+      \u0275\u0275restoreView(_r17);
       const ctx_r2 = \u0275\u0275nextContext(2);
       \u0275\u0275twoWayBindingSet(ctx_r2.hostForm.firstName, $event) || (ctx_r2.hostForm.firstName = $event);
       return \u0275\u0275resetView($event);
     });
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(12, "div", 135)(13, "label", 136);
+    \u0275\u0275elementStart(12, "div", 138)(13, "label", 139);
     \u0275\u0275text(14, "Last Name");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(15, "input", 138);
+    \u0275\u0275elementStart(15, "input", 141);
     \u0275\u0275twoWayListener("ngModelChange", function AdminComponent_div_72_div_15_Template_input_ngModelChange_15_listener($event) {
-      \u0275\u0275restoreView(_r16);
+      \u0275\u0275restoreView(_r17);
       const ctx_r2 = \u0275\u0275nextContext(2);
       \u0275\u0275twoWayBindingSet(ctx_r2.hostForm.lastName, $event) || (ctx_r2.hostForm.lastName = $event);
       return \u0275\u0275resetView($event);
     });
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(16, "div", 135)(17, "label", 136);
+    \u0275\u0275elementStart(16, "div", 138)(17, "label", 139);
     \u0275\u0275text(18, "Official Email *");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(19, "input", 139);
+    \u0275\u0275elementStart(19, "input", 142);
     \u0275\u0275twoWayListener("ngModelChange", function AdminComponent_div_72_div_15_Template_input_ngModelChange_19_listener($event) {
-      \u0275\u0275restoreView(_r16);
+      \u0275\u0275restoreView(_r17);
       const ctx_r2 = \u0275\u0275nextContext(2);
       \u0275\u0275twoWayBindingSet(ctx_r2.hostForm.email, $event) || (ctx_r2.hostForm.email = $event);
       return \u0275\u0275resetView($event);
     });
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(20, "div", 135)(21, "label", 136);
+    \u0275\u0275elementStart(20, "div", 138)(21, "label", 139);
     \u0275\u0275text(22, "Phone Number");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(23, "input", 140);
+    \u0275\u0275elementStart(23, "input", 143);
     \u0275\u0275twoWayListener("ngModelChange", function AdminComponent_div_72_div_15_Template_input_ngModelChange_23_listener($event) {
-      \u0275\u0275restoreView(_r16);
+      \u0275\u0275restoreView(_r17);
       const ctx_r2 = \u0275\u0275nextContext(2);
       \u0275\u0275twoWayBindingSet(ctx_r2.hostForm.phone, $event) || (ctx_r2.hostForm.phone = $event);
       return \u0275\u0275resetView($event);
     });
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(24, "div", 135)(25, "label", 136);
+    \u0275\u0275elementStart(24, "div", 138)(25, "label", 139);
     \u0275\u0275text(26, "Employee Code *");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(27, "input", 141);
+    \u0275\u0275elementStart(27, "input", 144);
     \u0275\u0275twoWayListener("ngModelChange", function AdminComponent_div_72_div_15_Template_input_ngModelChange_27_listener($event) {
-      \u0275\u0275restoreView(_r16);
+      \u0275\u0275restoreView(_r17);
       const ctx_r2 = \u0275\u0275nextContext(2);
       \u0275\u0275twoWayBindingSet(ctx_r2.hostForm.employeeCode, $event) || (ctx_r2.hostForm.employeeCode = $event);
       return \u0275\u0275resetView($event);
     });
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(28, "div", 135)(29, "label", 136);
+    \u0275\u0275elementStart(28, "div", 138)(29, "label", 139);
     \u0275\u0275text(30, "Department *");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(31, "input", 142);
+    \u0275\u0275elementStart(31, "input", 145);
     \u0275\u0275twoWayListener("ngModelChange", function AdminComponent_div_72_div_15_Template_input_ngModelChange_31_listener($event) {
-      \u0275\u0275restoreView(_r16);
+      \u0275\u0275restoreView(_r17);
       const ctx_r2 = \u0275\u0275nextContext(2);
       \u0275\u0275twoWayBindingSet(ctx_r2.hostForm.department, $event) || (ctx_r2.hostForm.department = $event);
       return \u0275\u0275resetView($event);
     });
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(32, "div", 135)(33, "label", 136);
+    \u0275\u0275elementStart(32, "div", 138)(33, "label", 139);
     \u0275\u0275text(34, "Designation *");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(35, "input", 143);
+    \u0275\u0275elementStart(35, "input", 146);
     \u0275\u0275twoWayListener("ngModelChange", function AdminComponent_div_72_div_15_Template_input_ngModelChange_35_listener($event) {
-      \u0275\u0275restoreView(_r16);
+      \u0275\u0275restoreView(_r17);
       const ctx_r2 = \u0275\u0275nextContext(2);
       \u0275\u0275twoWayBindingSet(ctx_r2.hostForm.designation, $event) || (ctx_r2.hostForm.designation = $event);
       return \u0275\u0275resetView($event);
     });
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(36, "div", 135)(37, "label", 136);
+    \u0275\u0275elementStart(36, "div", 138)(37, "label", 139);
     \u0275\u0275text(38, "Cabin / Office Location");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(39, "input", 144);
+    \u0275\u0275elementStart(39, "input", 147);
     \u0275\u0275twoWayListener("ngModelChange", function AdminComponent_div_72_div_15_Template_input_ngModelChange_39_listener($event) {
-      \u0275\u0275restoreView(_r16);
+      \u0275\u0275restoreView(_r17);
       const ctx_r2 = \u0275\u0275nextContext(2);
       \u0275\u0275twoWayBindingSet(ctx_r2.hostForm.cabinNumber, $event) || (ctx_r2.hostForm.cabinNumber = $event);
       return \u0275\u0275resetView($event);
     });
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(40, "div", 145)(41, "label", 146)(42, "input", 147);
+    \u0275\u0275elementStart(40, "div", 148)(41, "label", 149)(42, "input", 150);
     \u0275\u0275twoWayListener("ngModelChange", function AdminComponent_div_72_div_15_Template_input_ngModelChange_42_listener($event) {
-      \u0275\u0275restoreView(_r16);
+      \u0275\u0275restoreView(_r17);
       const ctx_r2 = \u0275\u0275nextContext(2);
       \u0275\u0275twoWayBindingSet(ctx_r2.hostForm.available, $event) || (ctx_r2.hostForm.available = $event);
       return \u0275\u0275resetView($event);
     });
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(43, "span", 148);
+    \u0275\u0275elementStart(43, "span", 151);
     \u0275\u0275text(44, "Available for Visitor Check-In Selection");
     \u0275\u0275elementEnd()()()();
-    \u0275\u0275elementStart(45, "div", 149)(46, "button", 89);
+    \u0275\u0275elementStart(45, "div", 152)(46, "button", 93);
     \u0275\u0275listener("click", function AdminComponent_div_72_div_15_Template_button_click_46_listener() {
-      \u0275\u0275restoreView(_r16);
+      \u0275\u0275restoreView(_r17);
       const ctx_r2 = \u0275\u0275nextContext(2);
       return \u0275\u0275resetView(ctx_r2.cancelHostModal());
     });
     \u0275\u0275text(47, "Cancel");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(48, "button", 150);
+    \u0275\u0275elementStart(48, "button", 153);
     \u0275\u0275listener("click", function AdminComponent_div_72_div_15_Template_button_click_48_listener() {
-      \u0275\u0275restoreView(_r16);
+      \u0275\u0275restoreView(_r17);
       const ctx_r2 = \u0275\u0275nextContext(2);
       return \u0275\u0275resetView(ctx_r2.saveHost());
     });
-    \u0275\u0275template(49, AdminComponent_div_72_div_15_i_49_Template, 1, 0, "i", 54);
+    \u0275\u0275template(49, AdminComponent_div_72_div_15_i_49_Template, 1, 0, "i", 55);
     \u0275\u0275elementStart(50, "span");
     \u0275\u0275text(51);
     \u0275\u0275elementEnd()()()()();
@@ -48323,11 +48577,11 @@ function AdminComponent_div_72_div_15_Template(rf, ctx) {
 }
 function AdminComponent_div_72_tr_35_Template(rf, ctx) {
   if (rf & 1) {
-    const _r17 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "tr")(1, "td")(2, "span", 103);
+    const _r18 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "tr")(1, "td")(2, "span", 106);
     \u0275\u0275text(3);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(4, "td")(5, "div", 109)(6, "strong");
+    \u0275\u0275elementStart(4, "td")(5, "div", 112)(6, "strong");
     \u0275\u0275text(7);
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(8, "small");
@@ -48342,84 +48596,84 @@ function AdminComponent_div_72_tr_35_Template(rf, ctx) {
     \u0275\u0275elementStart(14, "td");
     \u0275\u0275text(15);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(16, "td")(17, "span", 106);
+    \u0275\u0275elementStart(16, "td")(17, "span", 109);
     \u0275\u0275text(18);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(19, "td")(20, "div", 112)(21, "button", 115);
+    \u0275\u0275elementStart(19, "td")(20, "div", 115)(21, "button", 118);
     \u0275\u0275listener("click", function AdminComponent_div_72_tr_35_Template_button_click_21_listener() {
-      const h_r18 = \u0275\u0275restoreView(_r17).$implicit;
+      const h_r19 = \u0275\u0275restoreView(_r18).$implicit;
       const ctx_r2 = \u0275\u0275nextContext(2);
-      return \u0275\u0275resetView(ctx_r2.openEditHostModal(h_r18));
+      return \u0275\u0275resetView(ctx_r2.openEditHostModal(h_r19));
     });
-    \u0275\u0275element(22, "i", 151);
+    \u0275\u0275element(22, "i", 154);
     \u0275\u0275text(23, " Edit ");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(24, "button", 120);
+    \u0275\u0275elementStart(24, "button", 123);
     \u0275\u0275listener("click", function AdminComponent_div_72_tr_35_Template_button_click_24_listener() {
-      const h_r18 = \u0275\u0275restoreView(_r17).$implicit;
+      const h_r19 = \u0275\u0275restoreView(_r18).$implicit;
       const ctx_r2 = \u0275\u0275nextContext(2);
-      return \u0275\u0275resetView(ctx_r2.confirmDeleteHost(h_r18));
+      return \u0275\u0275resetView(ctx_r2.confirmDeleteHost(h_r19));
     });
-    \u0275\u0275element(25, "i", 152);
+    \u0275\u0275element(25, "i", 155);
     \u0275\u0275text(26, " Delete ");
     \u0275\u0275elementEnd()()()();
   }
   if (rf & 2) {
-    const h_r18 = ctx.$implicit;
+    const h_r19 = ctx.$implicit;
     \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate(h_r18.employeeCode);
+    \u0275\u0275textInterpolate(h_r19.employeeCode);
     \u0275\u0275advance(4);
-    \u0275\u0275textInterpolate(h_r18.name);
+    \u0275\u0275textInterpolate(h_r19.name);
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate2("", h_r18.email, " ", h_r18.phone ? "\u2022 " + h_r18.phone : "", "");
+    \u0275\u0275textInterpolate2("", h_r19.email, " ", h_r19.phone ? "\u2022 " + h_r19.phone : "", "");
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate(h_r18.department);
+    \u0275\u0275textInterpolate(h_r19.department);
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate(h_r18.designation);
+    \u0275\u0275textInterpolate(h_r19.designation);
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate(h_r18.cabinNumber || "Main Block");
+    \u0275\u0275textInterpolate(h_r19.cabinNumber || "Main Block");
     \u0275\u0275advance(2);
-    \u0275\u0275property("ngClass", h_r18.available ? "badge-approved" : "badge-rejected");
+    \u0275\u0275property("ngClass", h_r19.available ? "badge-approved" : "badge-rejected");
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate1(" ", h_r18.available ? "Available" : "Unavailable", " ");
+    \u0275\u0275textInterpolate1(" ", h_r19.available ? "Available" : "Unavailable", " ");
   }
 }
 function AdminComponent_div_72_tr_36_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "tr")(1, "td", 153);
+    \u0275\u0275elementStart(0, "tr")(1, "td", 156);
     \u0275\u0275text(2, ' No enterprise hosts configured. Click "Add New Host" above. ');
     \u0275\u0275elementEnd()();
   }
 }
 function AdminComponent_div_72_Template(rf, ctx) {
   if (rf & 1) {
-    const _r15 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 95)(1, "div", 96)(2, "div")(3, "h3");
+    const _r16 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 99)(1, "div", 100)(2, "div")(3, "h3");
     \u0275\u0275text(4, "Enterprise Hosts Directory");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(5, "p", 6);
+    \u0275\u0275elementStart(5, "p", 7);
     \u0275\u0275text(6, "Add, update, or remove enterprise hosts available for visitor appointments.");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(7, "div", 122)(8, "button", 89);
+    \u0275\u0275elementStart(7, "div", 125)(8, "button", 93);
     \u0275\u0275listener("click", function AdminComponent_div_72_Template_button_click_8_listener() {
-      \u0275\u0275restoreView(_r15);
+      \u0275\u0275restoreView(_r16);
       const ctx_r2 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r2.loadHosts());
     });
-    \u0275\u0275element(9, "i", 97);
+    \u0275\u0275element(9, "i", 101);
     \u0275\u0275text(10, " Refresh ");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(11, "button", 123);
+    \u0275\u0275elementStart(11, "button", 126);
     \u0275\u0275listener("click", function AdminComponent_div_72_Template_button_click_11_listener() {
-      \u0275\u0275restoreView(_r15);
+      \u0275\u0275restoreView(_r16);
       const ctx_r2 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r2.openAddHostModal());
     });
-    \u0275\u0275element(12, "i", 124);
+    \u0275\u0275element(12, "i", 127);
     \u0275\u0275text(13, " Add New Host ");
     \u0275\u0275elementEnd()()();
-    \u0275\u0275template(14, AdminComponent_div_72_div_14_Template, 5, 4, "div", 125)(15, AdminComponent_div_72_div_15_Template, 52, 13, "div", 126);
-    \u0275\u0275elementStart(16, "div", 98)(17, "table", 99)(18, "thead")(19, "tr")(20, "th");
+    \u0275\u0275template(14, AdminComponent_div_72_div_14_Template, 5, 4, "div", 128)(15, AdminComponent_div_72_div_15_Template, 52, 13, "div", 129);
+    \u0275\u0275elementStart(16, "div", 102)(17, "table", 103)(18, "thead")(19, "tr")(20, "th");
     \u0275\u0275text(21, "Code");
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(22, "th");
@@ -48441,7 +48695,7 @@ function AdminComponent_div_72_Template(rf, ctx) {
     \u0275\u0275text(33, "Actions");
     \u0275\u0275elementEnd()()();
     \u0275\u0275elementStart(34, "tbody");
-    \u0275\u0275template(35, AdminComponent_div_72_tr_35_Template, 27, 9, "tr", 100)(36, AdminComponent_div_72_tr_36_Template, 3, 0, "tr", 101);
+    \u0275\u0275template(35, AdminComponent_div_72_tr_35_Template, 27, 9, "tr", 104)(36, AdminComponent_div_72_tr_36_Template, 3, 0, "tr", 86);
     \u0275\u0275elementEnd()()()();
   }
   if (rf & 2) {
@@ -48771,107 +49025,114 @@ var AdminComponent = class _AdminComponent {
   cancelHostModal() {
     this.showHostModal = false;
   }
+  getGovtIdLabel(idType) {
+    if (idType === "PAN")
+      return "PAN Card";
+    if (idType === "VOTER_ID")
+      return "Voter ID";
+    return "Aadhar Card";
+  }
   static \u0275fac = function AdminComponent_Factory(__ngFactoryType__) {
     return new (__ngFactoryType__ || _AdminComponent)(\u0275\u0275directiveInject(AuthService), \u0275\u0275directiveInject(AdminService), \u0275\u0275directiveInject(ActivatedRoute));
   };
-  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _AdminComponent, selectors: [["app-admin"]], decls: 73, vars: 25, consts: [[1, "admin-page"], [1, "admin-container"], [1, "admin-header"], [1, "reception-tag"], [1, "ri-building-line"], [1, "page-title"], [1, "text-secondary"], [1, "admin-user-card"], [1, "status-indicator"], [1, "admin-user-info"], [1, "user-role-lbl"], [1, "user-email-val"], ["routerLink", "/login", "class", "btn btn-primary btn-sm", 4, "ngIf"], [1, "stats-grid"], [1, "stat-card", "card-modern"], [1, "stat-icon-wrapper", "olive"], [1, "ri-user-follow-line"], [1, "stat-content"], [1, "stat-label"], [1, "stat-val"], [1, "stat-icon-wrapper", "green"], [1, "ri-building-2-line"], [1, "stat-icon-wrapper", "amber"], [1, "ri-time-line"], [1, "stat-icon-wrapper", "dark"], [1, "ri-database-2-line"], [1, "tab-bar"], [1, "tab-btn", 3, "click"], [1, "ri-qr-scan-2-line"], [1, "ri-history-line"], [1, "ri-id-card-line"], [1, "ri-shield-line"], [1, "ri-user-settings-line"], ["class", "scanner-section fade-in", 4, "ngIf"], ["class", "card-modern fade-in", 4, "ngIf"], ["routerLink", "/login", 1, "btn", "btn-primary", "btn-sm"], [1, "ri-login-box-line"], [1, "scanner-section", "fade-in"], [1, "scanner-layout"], [1, "card-modern", "scanner-box"], [1, "scanner-header"], [1, "ri-camera-lens-line"], [1, "scanner-status", "pulse-active"], [1, "viewfinder-container"], ["id", "qr-reader", 1, "html5-qr-reader"], ["class", "viewfinder-overlay", 4, "ngIf"], [1, "scanner-controls"], ["class", "btn btn-secondary btn-block", 3, "click", 4, "ngIf"], ["class", "btn btn-danger btn-block", 3, "click", 4, "ngIf"], [1, "manual-scan-box"], [1, "divider-text"], [1, "input-with-button"], ["type", "text", "placeholder", "e.g. VMS-20261028-A1B2C3", 1, "form-input", 3, "ngModelChange", "keyup.enter", "ngModel"], [1, "btn", "btn-primary", 3, "click", "disabled"], ["class", "ri-loader-4-line ri-spin", 4, "ngIf"], ["class", "ri-scan-2-line", 4, "ngIf"], [1, "file-upload-hint"], [1, "btn-file-upload"], [1, "ri-image-line"], ["type", "file", "accept", "image/*", 2, "display", "none", 3, "change"], [1, "scan-result-column"], ["class", "card-modern result-card fade-in", 3, "ngClass", 4, "ngIf"], ["class", "card-modern empty-scanner-card", 4, "ngIf"], [1, "viewfinder-overlay"], [1, "laser-scanner"], [1, "viewfinder-center"], [1, "ri-qr-code-line"], [1, "btn", "btn-secondary", "btn-block", 3, "click"], [1, "ri-camera-switch-line"], [1, "btn", "btn-danger", "btn-block", 3, "click"], [1, "ri-stop-circle-line"], [1, "ri-loader-4-line", "ri-spin"], [1, "ri-scan-2-line"], [1, "card-modern", "result-card", "fade-in", 3, "ngClass"], [1, "result-header"], [1, "action-icon", 3, "ngClass"], [1, "result-title"], [1, "db-sync-badge"], [1, "ri-database-2-fill"], [1, "result-details-grid"], [1, "r-row"], [1, "r-lbl"], [1, "r-val", "font-bold"], [1, "r-val"], [1, "r-val", "mono"], [1, "r-val", "highlight"], [1, "result-footer"], [1, "badge", "badge-approved"], [1, "ri-shield-check-line"], [1, "btn", "btn-secondary", "btn-sm", 3, "click"], [1, "card-modern", "empty-scanner-card"], [1, "empty-icon"], [1, "ri-qr-code-fill"], [1, "feature-bullets"], [1, "ri-check-line"], [1, "card-modern", "fade-in"], [1, "table-header"], [1, "ri-refresh-line"], [1, "table-responsive"], [1, "data-table"], [4, "ngFor", "ngForOf"], [4, "ngIf"], [1, "font-bold"], [1, "code-chip"], [1, "font-bold", "text-olive"], ["class", "badge badge-checkedin", 4, "ngIf"], [1, "badge", 3, "ngClass"], [1, "badge", "badge-checkedin"], ["colspan", "9", 1, "text-center", "py-4", "text-muted"], [1, "user-cell"], ["class", "uidai-tag", 4, "ngIf"], ["class", "text-muted", 4, "ngIf"], [1, "table-actions"], ["class", "btn btn-primary btn-xs", 3, "click", 4, "ngIf"], ["class", "btn btn-danger btn-xs", 3, "click", 4, "ngIf"], [1, "btn", "btn-secondary", "btn-xs", 3, "click"], [1, "uidai-tag"], [1, "ri-verified-badge-fill"], [1, "text-muted"], [1, "btn", "btn-primary", "btn-xs", 3, "click"], [1, "btn", "btn-danger", "btn-xs", 3, "click"], [1, "audit-action-chip"], [1, "header-action-group"], [1, "btn", "btn-primary", "btn-sm", 3, "click"], [1, "ri-user-add-line"], ["class", "alert-box", "style", "margin-bottom: 20px;", 3, "ngClass", 4, "ngIf"], ["class", "host-modal-overlay", 4, "ngIf"], [1, "alert-box", 2, "margin-bottom", "20px", 3, "ngClass"], [1, "alert-content"], [1, "host-modal-overlay"], [1, "host-modal-card", "card-modern", "fade-in"], [1, "modal-head"], [1, "btn-close", 3, "click"], [1, "ri-close-line"], [1, "form-grid-modal"], [1, "form-group"], [1, "form-label"], ["type", "text", "placeholder", "First Name", 1, "form-input", 3, "ngModelChange", "ngModel"], ["type", "text", "placeholder", "Last Name", 1, "form-input", 3, "ngModelChange", "ngModel"], ["type", "email", "placeholder", "name@enterprise.com", 1, "form-input", 3, "ngModelChange", "ngModel"], ["type", "text", "placeholder", "+91 0000000000", 1, "form-input", 3, "ngModelChange", "ngModel"], ["type", "text", "placeholder", "e.g. EMP-105", 1, "form-input", 3, "ngModelChange", "ngModel"], ["type", "text", "placeholder", "e.g. Engineering & R&D", 1, "form-input", 3, "ngModelChange", "ngModel"], ["type", "text", "placeholder", "e.g. VP of Artificial Intelligence", 1, "form-input", 3, "ngModelChange", "ngModel"], ["type", "text", "placeholder", "e.g. Tower C - 501", 1, "form-input", 3, "ngModelChange", "ngModel"], [1, "form-group", "full-width"], [1, "checkbox-container"], ["type", "checkbox", 3, "ngModelChange", "ngModel"], [1, "checkbox-label"], [1, "modal-footer"], [1, "btn", "btn-primary", "btn-sm", 3, "click", "disabled"], [1, "ri-edit-line"], [1, "ri-delete-bin-line"], ["colspan", "7", 1, "text-center", "py-4", "text-muted"]], template: function AdminComponent_Template(rf, ctx) {
+  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _AdminComponent, selectors: [["app-admin"]], decls: 73, vars: 25, consts: [["noGovtId", ""], [1, "admin-page"], [1, "admin-container"], [1, "admin-header"], [1, "reception-tag"], [1, "ri-building-line"], [1, "page-title"], [1, "text-secondary"], [1, "admin-user-card"], [1, "status-indicator"], [1, "admin-user-info"], [1, "user-role-lbl"], [1, "user-email-val"], ["routerLink", "/login", "class", "btn btn-primary btn-sm", 4, "ngIf"], [1, "stats-grid"], [1, "stat-card", "card-modern"], [1, "stat-icon-wrapper", "olive"], [1, "ri-user-follow-line"], [1, "stat-content"], [1, "stat-label"], [1, "stat-val"], [1, "stat-icon-wrapper", "green"], [1, "ri-building-2-line"], [1, "stat-icon-wrapper", "amber"], [1, "ri-time-line"], [1, "stat-icon-wrapper", "dark"], [1, "ri-database-2-line"], [1, "tab-bar"], [1, "tab-btn", 3, "click"], [1, "ri-qr-scan-2-line"], [1, "ri-history-line"], [1, "ri-id-card-line"], [1, "ri-shield-line"], [1, "ri-user-settings-line"], ["class", "scanner-section fade-in", 4, "ngIf"], ["class", "card-modern fade-in", 4, "ngIf"], ["routerLink", "/login", 1, "btn", "btn-primary", "btn-sm"], [1, "ri-login-box-line"], [1, "scanner-section", "fade-in"], [1, "scanner-layout"], [1, "card-modern", "scanner-box"], [1, "scanner-header"], [1, "ri-camera-lens-line"], [1, "scanner-status", "pulse-active"], [1, "viewfinder-container"], ["id", "qr-reader", 1, "html5-qr-reader"], ["class", "viewfinder-overlay", 4, "ngIf"], [1, "scanner-controls"], ["class", "btn btn-secondary btn-block", 3, "click", 4, "ngIf"], ["class", "btn btn-danger btn-block", 3, "click", 4, "ngIf"], [1, "manual-scan-box"], [1, "divider-text"], [1, "input-with-button"], ["type", "text", "placeholder", "e.g. VMS-20261028-A1B2C3", 1, "form-input", 3, "ngModelChange", "keyup.enter", "ngModel"], [1, "btn", "btn-primary", 3, "click", "disabled"], ["class", "ri-loader-4-line ri-spin", 4, "ngIf"], ["class", "ri-scan-2-line", 4, "ngIf"], [1, "file-upload-hint"], [1, "btn-file-upload"], [1, "ri-image-line"], ["type", "file", "accept", "image/*", 2, "display", "none", 3, "change"], [1, "scan-result-column"], ["class", "card-modern result-card fade-in", 3, "ngClass", 4, "ngIf"], ["class", "card-modern empty-scanner-card", 4, "ngIf"], [1, "viewfinder-overlay"], [1, "laser-scanner"], [1, "viewfinder-center"], [1, "ri-qr-code-line"], [1, "btn", "btn-secondary", "btn-block", 3, "click"], [1, "ri-camera-switch-line"], [1, "btn", "btn-danger", "btn-block", 3, "click"], [1, "ri-stop-circle-line"], [1, "ri-loader-4-line", "ri-spin"], [1, "ri-scan-2-line"], [1, "card-modern", "result-card", "fade-in", 3, "ngClass"], [1, "result-header"], [1, "action-icon", 3, "ngClass"], [1, "result-title"], [1, "db-sync-badge"], [1, "ri-database-2-fill"], [1, "result-details-grid"], [1, "r-row"], [1, "r-lbl"], [1, "r-val", "font-bold"], [1, "r-val"], [4, "ngIf", "ngIfElse"], [4, "ngIf"], ["class", "r-row", 4, "ngIf"], [1, "r-val", "mono"], [1, "r-val", "highlight"], [1, "result-footer"], [1, "badge", "badge-approved"], [1, "ri-shield-check-line"], [1, "btn", "btn-secondary", "btn-sm", 3, "click"], [1, "card-modern", "empty-scanner-card"], [1, "empty-icon"], [1, "ri-qr-code-fill"], [1, "feature-bullets"], [1, "ri-check-line"], [1, "card-modern", "fade-in"], [1, "table-header"], [1, "ri-refresh-line"], [1, "table-responsive"], [1, "data-table"], [4, "ngFor", "ngForOf"], [1, "font-bold"], [1, "code-chip"], [1, "font-bold", "text-olive"], ["class", "badge badge-checkedin", 4, "ngIf"], [1, "badge", 3, "ngClass"], [1, "badge", "badge-checkedin"], ["colspan", "9", 1, "text-center", "py-4", "text-muted"], [1, "user-cell"], ["class", "uidai-tag", 4, "ngIf"], ["class", "text-muted", 4, "ngIf"], [1, "table-actions"], ["class", "btn btn-primary btn-xs", 3, "click", 4, "ngIf"], ["class", "btn btn-danger btn-xs", 3, "click", 4, "ngIf"], [1, "btn", "btn-secondary", "btn-xs", 3, "click"], [1, "uidai-tag"], [1, "ri-verified-badge-fill"], [1, "text-muted"], [1, "btn", "btn-primary", "btn-xs", 3, "click"], [1, "btn", "btn-danger", "btn-xs", 3, "click"], [1, "audit-action-chip"], [1, "header-action-group"], [1, "btn", "btn-primary", "btn-sm", 3, "click"], [1, "ri-user-add-line"], ["class", "alert-box", "style", "margin-bottom: 20px;", 3, "ngClass", 4, "ngIf"], ["class", "host-modal-overlay", 4, "ngIf"], [1, "alert-box", 2, "margin-bottom", "20px", 3, "ngClass"], [1, "alert-content"], [1, "host-modal-overlay"], [1, "host-modal-card", "card-modern", "fade-in"], [1, "modal-head"], [1, "btn-close", 3, "click"], [1, "ri-close-line"], [1, "form-grid-modal"], [1, "form-group"], [1, "form-label"], ["type", "text", "placeholder", "First Name", 1, "form-input", 3, "ngModelChange", "ngModel"], ["type", "text", "placeholder", "Last Name", 1, "form-input", 3, "ngModelChange", "ngModel"], ["type", "email", "placeholder", "name@enterprise.com", 1, "form-input", 3, "ngModelChange", "ngModel"], ["type", "text", "placeholder", "+91 0000000000", 1, "form-input", 3, "ngModelChange", "ngModel"], ["type", "text", "placeholder", "e.g. EMP-105", 1, "form-input", 3, "ngModelChange", "ngModel"], ["type", "text", "placeholder", "e.g. Engineering & R&D", 1, "form-input", 3, "ngModelChange", "ngModel"], ["type", "text", "placeholder", "e.g. VP of Artificial Intelligence", 1, "form-input", 3, "ngModelChange", "ngModel"], ["type", "text", "placeholder", "e.g. Tower C - 501", 1, "form-input", 3, "ngModelChange", "ngModel"], [1, "form-group", "full-width"], [1, "checkbox-container"], ["type", "checkbox", 3, "ngModelChange", "ngModel"], [1, "checkbox-label"], [1, "modal-footer"], [1, "btn", "btn-primary", "btn-sm", 3, "click", "disabled"], [1, "ri-edit-line"], [1, "ri-delete-bin-line"], ["colspan", "7", 1, "text-center", "py-4", "text-muted"]], template: function AdminComponent_Template(rf, ctx) {
     if (rf & 1) {
-      \u0275\u0275elementStart(0, "div", 0)(1, "div", 1)(2, "div", 2)(3, "div")(4, "div", 3);
-      \u0275\u0275element(5, "i", 4);
+      \u0275\u0275elementStart(0, "div", 1)(1, "div", 2)(2, "div", 3)(3, "div")(4, "div", 4);
+      \u0275\u0275element(5, "i", 5);
       \u0275\u0275text(6, " Main Reception Gate Terminal ");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(7, "h1", 5);
+      \u0275\u0275elementStart(7, "h1", 6);
       \u0275\u0275text(8, "Reception Command & QR Scanner");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(9, "p", 6);
+      \u0275\u0275elementStart(9, "p", 7);
       \u0275\u0275text(10, " Real-time visitor check-ins, QR badge verification, host approvals, and database audit logs. ");
       \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(11, "div", 7);
-      \u0275\u0275element(12, "div", 8);
-      \u0275\u0275elementStart(13, "div", 9)(14, "span", 10);
+      \u0275\u0275elementStart(11, "div", 8);
+      \u0275\u0275element(12, "div", 9);
+      \u0275\u0275elementStart(13, "div", 10)(14, "span", 11);
       \u0275\u0275text(15, "Terminal Operator");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(16, "span", 11);
+      \u0275\u0275elementStart(16, "span", 12);
       \u0275\u0275text(17);
       \u0275\u0275elementEnd()();
-      \u0275\u0275template(18, AdminComponent_a_18_Template, 3, 0, "a", 12);
+      \u0275\u0275template(18, AdminComponent_a_18_Template, 3, 0, "a", 13);
       \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(19, "div", 13)(20, "div", 14)(21, "div", 15);
-      \u0275\u0275element(22, "i", 16);
+      \u0275\u0275elementStart(19, "div", 14)(20, "div", 15)(21, "div", 16);
+      \u0275\u0275element(22, "i", 17);
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(23, "div", 17)(24, "span", 18);
+      \u0275\u0275elementStart(23, "div", 18)(24, "span", 19);
       \u0275\u0275text(25, "Visitors Today");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(26, "span", 19);
+      \u0275\u0275elementStart(26, "span", 20);
       \u0275\u0275text(27);
       \u0275\u0275elementEnd()()();
-      \u0275\u0275elementStart(28, "div", 14)(29, "div", 20);
-      \u0275\u0275element(30, "i", 21);
+      \u0275\u0275elementStart(28, "div", 15)(29, "div", 21);
+      \u0275\u0275element(30, "i", 22);
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(31, "div", 17)(32, "span", 18);
+      \u0275\u0275elementStart(31, "div", 18)(32, "span", 19);
       \u0275\u0275text(33, "Active Inside Building");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(34, "span", 19);
+      \u0275\u0275elementStart(34, "span", 20);
       \u0275\u0275text(35);
       \u0275\u0275elementEnd()()();
-      \u0275\u0275elementStart(36, "div", 14)(37, "div", 22);
-      \u0275\u0275element(38, "i", 23);
+      \u0275\u0275elementStart(36, "div", 15)(37, "div", 23);
+      \u0275\u0275element(38, "i", 24);
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(39, "div", 17)(40, "span", 18);
+      \u0275\u0275elementStart(39, "div", 18)(40, "span", 19);
       \u0275\u0275text(41, "Pending Approvals");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(42, "span", 19);
+      \u0275\u0275elementStart(42, "span", 20);
       \u0275\u0275text(43);
       \u0275\u0275elementEnd()()();
-      \u0275\u0275elementStart(44, "div", 14)(45, "div", 24);
-      \u0275\u0275element(46, "i", 25);
+      \u0275\u0275elementStart(44, "div", 15)(45, "div", 25);
+      \u0275\u0275element(46, "i", 26);
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(47, "div", 17)(48, "span", 18);
+      \u0275\u0275elementStart(47, "div", 18)(48, "span", 19);
       \u0275\u0275text(49, "Total Check-Ins in DB");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(50, "span", 19);
+      \u0275\u0275elementStart(50, "span", 20);
       \u0275\u0275text(51);
       \u0275\u0275elementEnd()()()();
-      \u0275\u0275elementStart(52, "div", 26)(53, "button", 27);
+      \u0275\u0275elementStart(52, "div", 27)(53, "button", 28);
       \u0275\u0275listener("click", function AdminComponent_Template_button_click_53_listener() {
         return ctx.activeTab = "scanner";
       });
-      \u0275\u0275element(54, "i", 28);
+      \u0275\u0275element(54, "i", 29);
       \u0275\u0275text(55, " QR Scanner & Check-In ");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(56, "button", 27);
+      \u0275\u0275elementStart(56, "button", 28);
       \u0275\u0275listener("click", function AdminComponent_Template_button_click_56_listener() {
         ctx.loadCheckInHistory();
         return ctx.activeTab = "history";
       });
-      \u0275\u0275element(57, "i", 29);
+      \u0275\u0275element(57, "i", 30);
       \u0275\u0275text(58, " Check-In Scan History (MySQL) ");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(59, "button", 27);
+      \u0275\u0275elementStart(59, "button", 28);
       \u0275\u0275listener("click", function AdminComponent_Template_button_click_59_listener() {
         ctx.loadAllPasses();
         return ctx.activeTab = "passes";
       });
-      \u0275\u0275element(60, "i", 30);
+      \u0275\u0275element(60, "i", 31);
       \u0275\u0275text(61, " Visitor Passes & Approvals ");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(62, "button", 27);
+      \u0275\u0275elementStart(62, "button", 28);
       \u0275\u0275listener("click", function AdminComponent_Template_button_click_62_listener() {
         ctx.loadAuditLogs();
         return ctx.activeTab = "audit";
       });
-      \u0275\u0275element(63, "i", 31);
+      \u0275\u0275element(63, "i", 32);
       \u0275\u0275text(64, " Security Audit Logs ");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(65, "button", 27);
+      \u0275\u0275elementStart(65, "button", 28);
       \u0275\u0275listener("click", function AdminComponent_Template_button_click_65_listener() {
         ctx.loadHosts();
         return ctx.activeTab = "hosts";
       });
-      \u0275\u0275element(66, "i", 32);
+      \u0275\u0275element(66, "i", 33);
       \u0275\u0275text(67, " Enterprise Hosts ");
       \u0275\u0275elementEnd()();
-      \u0275\u0275template(68, AdminComponent_div_68_Template, 34, 9, "div", 33)(69, AdminComponent_div_69_Template, 35, 2, "div", 34)(70, AdminComponent_div_70_Template, 32, 1, "div", 34)(71, AdminComponent_div_71_Template, 24, 1, "div", 34)(72, AdminComponent_div_72_Template, 37, 4, "div", 34);
+      \u0275\u0275template(68, AdminComponent_div_68_Template, 34, 9, "div", 34)(69, AdminComponent_div_69_Template, 35, 2, "div", 35)(70, AdminComponent_div_70_Template, 32, 1, "div", 35)(71, AdminComponent_div_71_Template, 24, 1, "div", 35)(72, AdminComponent_div_72_Template, 37, 4, "div", 35);
       \u0275\u0275elementEnd()();
     }
     if (rf & 2) {
@@ -49097,12 +49358,38 @@ var AdminComponent = class _AdminComponent {
                     <span class="r-val font-bold">{{ scanResult.visitorName }}</span>
                   </div>
                   <div class="r-row">
+                    <span class="r-lbl">Visitor ID:</span>
+                    <span class="r-val">
+                      <ng-container *ngIf="scanResult.govtIdVerified && scanResult.govtIdMasked; else noGovtId">
+                        {{ getGovtIdLabel(scanResult.govtIdType) }} ({{ scanResult.govtIdMasked }})
+                      </ng-container>
+                      <ng-template #noGovtId>Not Verified</ng-template>
+                    </span>
+                  </div>
+                  <div class="r-row">
+                    <span class="r-lbl">Contact Details:</span>
+                    <span class="r-val">
+                      {{ scanResult.visitorPhone || 'N/A' }}
+                      <ng-container *ngIf="scanResult.visitorEmail"> &bull; {{ scanResult.visitorEmail }}</ng-container>
+                    </span>
+                  </div>
+                  <div class="r-row">
+                    <span class="r-lbl">Purpose of Meeting:</span>
+                    <span class="r-val">{{ scanResult.purpose || 'N/A' }}</span>
+                  </div>
+                  <div class="r-row">
                     <span class="r-lbl">Company:</span>
                     <span class="r-val">{{ scanResult.company }}</span>
                   </div>
                   <div class="r-row">
                     <span class="r-lbl">Host:</span>
-                    <span class="r-val">{{ scanResult.hostName }}</span>
+                    <span class="r-val">
+                      {{ scanResult.hostName }}<ng-container *ngIf="scanResult.hostDesignation"> ({{ scanResult.hostDesignation }})</ng-container>
+                    </span>
+                  </div>
+                  <div class="r-row" *ngIf="scanResult.hostCabin || scanResult.hostDepartment">
+                    <span class="r-lbl">Host Location:</span>
+                    <span class="r-val">{{ scanResult.hostCabin || scanResult.hostDepartment }}</span>
                   </div>
                   <div class="r-row">
                     <span class="r-lbl">Pass Code:</span>
@@ -49250,10 +49537,10 @@ var AdminComponent = class _AdminComponent {
                   <td>{{ pass.purpose }}</td>
                   <td>{{ pass.visitDate }}</td>
                   <td>
-                    <span class="uidai-tag" *ngIf="pass.aadhaarVerified">
-                      <i class="ri-verified-badge-fill"></i> Aadhaar Verified
+                    <span class="uidai-tag" *ngIf="pass.govtIdVerified">
+                      <i class="ri-verified-badge-fill"></i> {{ pass.govtIdType || 'Govt. ID' }} Verified
                     </span>
-                    <span class="text-muted" *ngIf="!pass.aadhaarVerified">Pending KYC</span>
+                    <span class="text-muted" *ngIf="!pass.govtIdVerified">Pending ID Verification</span>
                   </td>
                   <td>
                     <span class="badge" [ngClass]="getStatusBadgeClass(pass.status)">
@@ -49470,7 +49757,7 @@ var AdminComponent = class _AdminComponent {
   }], () => [{ type: AuthService }, { type: AdminService }, { type: ActivatedRoute }], null);
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(AdminComponent, { className: "AdminComponent", filePath: "frontend/src/app/components/admin/admin.component.ts", lineNumber: 1063 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(AdminComponent, { className: "AdminComponent", filePath: "frontend/src/app/components/admin/admin.component.ts", lineNumber: 1089 });
 })();
 
 // src/app/components/login/login.component.ts
@@ -49848,7 +50135,7 @@ var _c0 = () => ["/admin"];
 var _c1 = (a0) => ({ autoScan: a0 });
 function BadgeViewComponent_div_1_img_12_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "img", 29);
+    \u0275\u0275element(0, "img", 30);
   }
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext(2);
@@ -49857,17 +50144,47 @@ function BadgeViewComponent_div_1_img_12_Template(rf, ctx) {
 }
 function BadgeViewComponent_div_1_div_22_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 30);
-    \u0275\u0275element(1, "i", 31);
+    \u0275\u0275elementStart(0, "div", 31);
+    \u0275\u0275element(1, "i", 32);
     \u0275\u0275elementStart(2, "span");
-    \u0275\u0275text(3, "DigiLocker Aadhaar e-KYC Verified");
+    \u0275\u0275text(3);
     \u0275\u0275elementEnd()();
   }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate1("Govt. ID Verified", ctx_r1.pass.govtIdType ? " (" + ctx_r1.getGovtIdLabel(ctx_r1.pass.govtIdType) + ": " + ctx_r1.pass.govtIdMasked + ")" : "", "");
+  }
 }
-function BadgeViewComponent_div_1_a_50_Template(rf, ctx) {
+function BadgeViewComponent_div_1_ng_container_29_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "a", 32);
-    \u0275\u0275element(1, "i", 33);
+    \u0275\u0275elementContainerStart(0);
+    \u0275\u0275text(1);
+    \u0275\u0275elementContainerEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" (", ctx_r1.pass.hostDesignation, ")");
+  }
+}
+function BadgeViewComponent_div_1_ng_container_46_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementContainerStart(0);
+    \u0275\u0275text(1);
+    \u0275\u0275pipe(2, "date");
+    \u0275\u0275elementContainerEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" \u2022 ", \u0275\u0275pipeBind2(2, 1, ctx_r1.pass.createdAt, "hh:mm a"), "");
+  }
+}
+function BadgeViewComponent_div_1_a_58_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "a", 33);
+    \u0275\u0275element(1, "i", 34);
     \u0275\u0275text(2, " Test Scan in Reception Desk ");
     \u0275\u0275elementEnd();
   }
@@ -49901,44 +50218,53 @@ function BadgeViewComponent_div_1_Template(rf, ctx) {
     \u0275\u0275elementStart(20, "div", 18);
     \u0275\u0275text(21);
     \u0275\u0275elementEnd();
-    \u0275\u0275template(22, BadgeViewComponent_div_1_div_22_Template, 4, 0, "div", 19);
+    \u0275\u0275template(22, BadgeViewComponent_div_1_div_22_Template, 4, 1, "div", 19);
     \u0275\u0275elementStart(23, "div", 20)(24, "div", 21)(25, "span", 22);
     \u0275\u0275text(26, "Host:");
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(27, "span", 23);
     \u0275\u0275text(28);
+    \u0275\u0275template(29, BadgeViewComponent_div_1_ng_container_29_Template, 2, 1, "ng-container", 24);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(29, "div", 21)(30, "span", 22);
-    \u0275\u0275text(31, "Purpose:");
+    \u0275\u0275elementStart(30, "div", 21)(31, "span", 22);
+    \u0275\u0275text(32, "Host Location:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(32, "span", 23);
-    \u0275\u0275text(33);
+    \u0275\u0275elementStart(33, "span", 23);
+    \u0275\u0275text(34);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(34, "div", 21)(35, "span", 22);
-    \u0275\u0275text(36, "Date:");
+    \u0275\u0275elementStart(35, "div", 21)(36, "span", 22);
+    \u0275\u0275text(37, "Purpose:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(37, "span", 23);
-    \u0275\u0275text(38);
+    \u0275\u0275elementStart(38, "span", 23);
+    \u0275\u0275text(39);
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(40, "div", 21)(41, "span", 22);
+    \u0275\u0275text(42, "Visited Date:");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(43, "span", 23);
+    \u0275\u0275text(44);
+    \u0275\u0275pipe(45, "date");
+    \u0275\u0275template(46, BadgeViewComponent_div_1_ng_container_46_Template, 3, 4, "ng-container", 24);
     \u0275\u0275elementEnd()()()()();
-    \u0275\u0275elementStart(39, "div", 24)(40, "span");
-    \u0275\u0275text(41, "Terminal: Reception Gate 1");
+    \u0275\u0275elementStart(47, "div", 25)(48, "span");
+    \u0275\u0275text(49, "Terminal: Reception Gate 1");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(42, "span");
-    \u0275\u0275text(43, "\u2022");
+    \u0275\u0275elementStart(50, "span");
+    \u0275\u0275text(51, "\u2022");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(44, "span");
-    \u0275\u0275text(45, "Security Verified");
+    \u0275\u0275elementStart(52, "span");
+    \u0275\u0275text(53, "Security Verified");
     \u0275\u0275elementEnd()()();
-    \u0275\u0275elementStart(46, "div", 25)(47, "button", 26);
-    \u0275\u0275listener("click", function BadgeViewComponent_div_1_Template_button_click_47_listener() {
+    \u0275\u0275elementStart(54, "div", 26)(55, "button", 27);
+    \u0275\u0275listener("click", function BadgeViewComponent_div_1_Template_button_click_55_listener() {
       \u0275\u0275restoreView(_r1);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.printBadge());
     });
-    \u0275\u0275element(48, "i", 27);
-    \u0275\u0275text(49, " Print Visitor Badge ");
+    \u0275\u0275element(56, "i", 28);
+    \u0275\u0275text(57, " Print Visitor Badge ");
     \u0275\u0275elementEnd();
-    \u0275\u0275template(50, BadgeViewComponent_div_1_a_50_Template, 3, 5, "a", 28);
+    \u0275\u0275template(58, BadgeViewComponent_div_1_a_58_Template, 3, 5, "a", 29);
     \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
@@ -49954,35 +50280,41 @@ function BadgeViewComponent_div_1_Template(rf, ctx) {
     \u0275\u0275advance(2);
     \u0275\u0275textInterpolate(ctx_r1.pass.company || "External Guest");
     \u0275\u0275advance();
-    \u0275\u0275property("ngIf", ctx_r1.pass.aadhaarVerified);
+    \u0275\u0275property("ngIf", ctx_r1.pass.govtIdVerified);
     \u0275\u0275advance(6);
-    \u0275\u0275textInterpolate2("", ctx_r1.pass.hostName, " (", ctx_r1.pass.hostDepartment, ")");
+    \u0275\u0275textInterpolate(ctx_r1.pass.hostName);
+    \u0275\u0275advance();
+    \u0275\u0275property("ngIf", ctx_r1.pass.hostDesignation);
+    \u0275\u0275advance(5);
+    \u0275\u0275textInterpolate(ctx_r1.pass.hostCabin || ctx_r1.pass.hostDepartment || "Main Reception");
     \u0275\u0275advance(5);
     \u0275\u0275textInterpolate(ctx_r1.pass.purpose);
     \u0275\u0275advance(5);
-    \u0275\u0275textInterpolate(ctx_r1.pass.visitDate);
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(45, 13, ctx_r1.pass.visitDate, "dd MMM yyyy"));
+    \u0275\u0275advance(2);
+    \u0275\u0275property("ngIf", ctx_r1.pass.createdAt);
     \u0275\u0275advance(12);
     \u0275\u0275property("ngIf", ctx_r1.authService.isAdmin());
   }
 }
 function BadgeViewComponent_div_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 34);
-    \u0275\u0275element(1, "i", 35);
-    \u0275\u0275elementStart(2, "p", 36);
+    \u0275\u0275elementStart(0, "div", 35);
+    \u0275\u0275element(1, "i", 36);
+    \u0275\u0275elementStart(2, "p", 37);
     \u0275\u0275text(3, "Loading digital badge...");
     \u0275\u0275elementEnd()();
   }
 }
 function BadgeViewComponent_div_3_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 34)(1, "h3");
+    \u0275\u0275elementStart(0, "div", 35)(1, "h3");
     \u0275\u0275text(2, "Pass Not Found");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "p", 37);
+    \u0275\u0275elementStart(3, "p", 38);
     \u0275\u0275text(4, "The requested visitor pass code could not be found or has expired.");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(5, "a", 38);
+    \u0275\u0275elementStart(5, "a", 39);
     \u0275\u0275text(6, "Register New Pass");
     \u0275\u0275elementEnd()();
   }
@@ -50021,13 +50353,20 @@ var BadgeViewComponent = class _BadgeViewComponent {
   printBadge() {
     window.print();
   }
+  getGovtIdLabel(idType) {
+    if (idType === "PAN")
+      return "PAN Card";
+    if (idType === "VOTER_ID")
+      return "Voter ID";
+    return "Aadhar Card";
+  }
   static \u0275fac = function BadgeViewComponent_Factory(__ngFactoryType__) {
     return new (__ngFactoryType__ || _BadgeViewComponent)(\u0275\u0275directiveInject(ActivatedRoute), \u0275\u0275directiveInject(VisitorService), \u0275\u0275directiveInject(AuthService));
   };
-  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _BadgeViewComponent, selectors: [["app-badge-view"]], decls: 4, vars: 3, consts: [[1, "badge-view-page"], ["class", "badge-container", 4, "ngIf"], ["class", "text-center py-5", 4, "ngIf"], [1, "badge-container"], [1, "badge-card", "card-modern", "printable-badge-area"], [1, "b-header"], [1, "b-brand"], [1, "ri-shield-check-fill"], [1, "b-status"], [1, "badge", "badge-approved"], [1, "b-body"], [1, "b-qr-box"], ["alt", "QR Code", "class", "qr-img", 3, "src", 4, "ngIf"], [1, "pass-code"], [1, "b-info-box"], [1, "avatar-circle"], [1, "ri-user-smile-line"], [1, "v-name"], [1, "v-company"], ["class", "aadhaar-badge", 4, "ngIf"], [1, "meta-rows"], [1, "meta-r"], [1, "m-k"], [1, "m-v"], [1, "b-footer"], [1, "badge-actions", "no-print"], [1, "btn", "btn-primary", 3, "click"], [1, "ri-printer-line"], ["class", "btn btn-secondary", 3, "routerLink", "queryParams", 4, "ngIf"], ["alt", "QR Code", 1, "qr-img", 3, "src"], [1, "aadhaar-badge"], [1, "ri-verified-badge-fill"], [1, "btn", "btn-secondary", 3, "routerLink", "queryParams"], [1, "ri-qr-scan-2-line"], [1, "text-center", "py-5"], [1, "ri-loader-4-line", "ri-spin", 2, "font-size", "36px", "color", "var(--olive-700)"], [1, "text-muted", "mt-2"], [1, "text-muted"], ["routerLink", "/register", 1, "btn", "btn-primary", "mt-3"]], template: function BadgeViewComponent_Template(rf, ctx) {
+  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _BadgeViewComponent, selectors: [["app-badge-view"]], decls: 4, vars: 3, consts: [[1, "badge-view-page"], ["class", "badge-container", 4, "ngIf"], ["class", "text-center py-5", 4, "ngIf"], [1, "badge-container"], [1, "badge-card", "card-modern", "printable-badge-area"], [1, "b-header"], [1, "b-brand"], [1, "ri-shield-check-fill"], [1, "b-status"], [1, "badge", "badge-approved"], [1, "b-body"], [1, "b-qr-box"], ["alt", "QR Code", "class", "qr-img", 3, "src", 4, "ngIf"], [1, "pass-code"], [1, "b-info-box"], [1, "avatar-circle"], [1, "ri-user-smile-line"], [1, "v-name"], [1, "v-company"], ["class", "aadhar-badge", 4, "ngIf"], [1, "meta-rows"], [1, "meta-r"], [1, "m-k"], [1, "m-v"], [4, "ngIf"], [1, "b-footer"], [1, "badge-actions", "no-print"], [1, "btn", "btn-primary", 3, "click"], [1, "ri-printer-line"], ["class", "btn btn-secondary", 3, "routerLink", "queryParams", 4, "ngIf"], ["alt", "QR Code", 1, "qr-img", 3, "src"], [1, "aadhar-badge"], [1, "ri-verified-badge-fill"], [1, "btn", "btn-secondary", 3, "routerLink", "queryParams"], [1, "ri-qr-scan-2-line"], [1, "text-center", "py-5"], [1, "ri-loader-4-line", "ri-spin", 2, "font-size", "36px", "color", "var(--olive-700)"], [1, "text-muted", "mt-2"], [1, "text-muted"], ["routerLink", "/register", 1, "btn", "btn-primary", "mt-3"]], template: function BadgeViewComponent_Template(rf, ctx) {
     if (rf & 1) {
       \u0275\u0275elementStart(0, "div", 0);
-      \u0275\u0275template(1, BadgeViewComponent_div_1_Template, 51, 11, "div", 1)(2, BadgeViewComponent_div_2_Template, 4, 0, "div", 2)(3, BadgeViewComponent_div_3_Template, 7, 0, "div", 2);
+      \u0275\u0275template(1, BadgeViewComponent_div_1_Template, 59, 16, "div", 1)(2, BadgeViewComponent_div_2_Template, 4, 0, "div", 2)(3, BadgeViewComponent_div_3_Template, 7, 0, "div", 2);
       \u0275\u0275elementEnd();
     }
     if (rf & 2) {
@@ -50038,7 +50377,7 @@ var BadgeViewComponent = class _BadgeViewComponent {
       \u0275\u0275advance();
       \u0275\u0275property("ngIf", !ctx.loading && !ctx.pass);
     }
-  }, dependencies: [CommonModule, NgIf, RouterModule, RouterLink], styles: ["\n\n.badge-view-page[_ngcontent-%COMP%] {\n  padding: 40px 20px;\n  min-height: calc(100vh - 65px);\n  background-color: var(--bg-main);\n  display: flex;\n  justify-content: center;\n  align-items: center;\n}\n.badge-container[_ngcontent-%COMP%] {\n  max-width: 600px;\n  width: 100%;\n}\n.badge-card[_ngcontent-%COMP%] {\n  border: 2px solid var(--olive-700);\n  border-radius: var(--radius-xl);\n  overflow: hidden;\n  box-shadow: var(--shadow-xl);\n  background: #FFFFFF;\n  margin-bottom: 24px;\n}\n.b-header[_ngcontent-%COMP%] {\n  background:\n    linear-gradient(\n      135deg,\n      var(--olive-800),\n      var(--olive-900));\n  color: #FFFFFF;\n  padding: 16px 24px;\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  font-size: 13px;\n  font-weight: 700;\n  letter-spacing: 0.05em;\n}\n.b-brand[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n.b-body[_ngcontent-%COMP%] {\n  padding: 32px 24px;\n  display: flex;\n  gap: 28px;\n  align-items: center;\n}\n.b-qr-box[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  padding: 14px;\n  background: var(--bg-surface-alt);\n  border-radius: var(--radius-md);\n  border: 1px solid var(--border-strong);\n}\n.qr-img[_ngcontent-%COMP%] {\n  width: 160px;\n  height: 160px;\n  border-radius: 6px;\n}\n.pass-code[_ngcontent-%COMP%] {\n  font-family: monospace;\n  font-weight: 700;\n  font-size: 11px;\n  margin-top: 8px;\n  color: var(--olive-900);\n}\n.avatar-circle[_ngcontent-%COMP%] {\n  width: 48px;\n  height: 48px;\n  border-radius: 50%;\n  background: var(--olive-100);\n  color: var(--olive-700);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 24px;\n  margin-bottom: 8px;\n}\n.v-name[_ngcontent-%COMP%] {\n  font-size: 22px;\n  margin-bottom: 2px;\n}\n.v-company[_ngcontent-%COMP%] {\n  font-size: 13px;\n  color: var(--text-muted);\n  margin-bottom: 10px;\n}\n.aadhaar-badge[_ngcontent-%COMP%] {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  background: #E8F5E9;\n  color: #2E7D32;\n  padding: 3px 10px;\n  border-radius: var(--radius-full);\n  font-size: 11px;\n  font-weight: 600;\n  margin-bottom: 14px;\n}\n.meta-rows[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  font-size: 13px;\n}\n.meta-r[_ngcontent-%COMP%] {\n  display: flex;\n  gap: 8px;\n}\n.m-k[_ngcontent-%COMP%] {\n  font-weight: 600;\n  color: var(--text-secondary);\n  width: 70px;\n}\n.m-v[_ngcontent-%COMP%] {\n  font-weight: 500;\n  color: var(--text-primary);\n}\n.b-footer[_ngcontent-%COMP%] {\n  background: var(--bg-surface-alt);\n  padding: 12px 24px;\n  display: flex;\n  justify-content: center;\n  gap: 12px;\n  font-size: 12px;\n  color: var(--text-muted);\n  border-top: 1px solid var(--border-subtle);\n}\n.badge-actions[_ngcontent-%COMP%] {\n  display: flex;\n  justify-content: center;\n  gap: 16px;\n}"] });
+  }, dependencies: [CommonModule, NgIf, DatePipe, RouterModule, RouterLink], styles: ["\n\n.badge-view-page[_ngcontent-%COMP%] {\n  padding: 40px 20px;\n  min-height: calc(100vh - 65px);\n  background-color: var(--bg-main);\n  display: flex;\n  justify-content: center;\n  align-items: center;\n}\n.badge-container[_ngcontent-%COMP%] {\n  max-width: 600px;\n  width: 100%;\n}\n.badge-card[_ngcontent-%COMP%] {\n  border: 2px solid var(--olive-700);\n  border-radius: var(--radius-xl);\n  overflow: hidden;\n  box-shadow: var(--shadow-xl);\n  background: #FFFFFF;\n  margin-bottom: 24px;\n}\n.b-header[_ngcontent-%COMP%] {\n  background:\n    linear-gradient(\n      135deg,\n      var(--olive-800),\n      var(--olive-900));\n  color: #FFFFFF;\n  padding: 16px 24px;\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  font-size: 13px;\n  font-weight: 700;\n  letter-spacing: 0.05em;\n}\n.b-brand[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n.b-body[_ngcontent-%COMP%] {\n  padding: 32px 24px;\n  display: flex;\n  gap: 28px;\n  align-items: center;\n}\n.b-qr-box[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  padding: 14px;\n  background: var(--bg-surface-alt);\n  border-radius: var(--radius-md);\n  border: 1px solid var(--border-strong);\n}\n.qr-img[_ngcontent-%COMP%] {\n  width: 160px;\n  height: 160px;\n  border-radius: 6px;\n}\n.pass-code[_ngcontent-%COMP%] {\n  font-family: monospace;\n  font-weight: 700;\n  font-size: 11px;\n  margin-top: 8px;\n  color: var(--olive-900);\n}\n.avatar-circle[_ngcontent-%COMP%] {\n  width: 48px;\n  height: 48px;\n  border-radius: 50%;\n  background: var(--olive-100);\n  color: var(--olive-700);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 24px;\n  margin-bottom: 8px;\n}\n.v-name[_ngcontent-%COMP%] {\n  font-size: 22px;\n  margin-bottom: 2px;\n}\n.v-company[_ngcontent-%COMP%] {\n  font-size: 13px;\n  color: var(--text-muted);\n  margin-bottom: 10px;\n}\n.aadhar-badge[_ngcontent-%COMP%] {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  background: #E8F5E9;\n  color: #2E7D32;\n  padding: 3px 10px;\n  border-radius: var(--radius-full);\n  font-size: 11px;\n  font-weight: 600;\n  margin-bottom: 14px;\n}\n.meta-rows[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  font-size: 13px;\n}\n.meta-r[_ngcontent-%COMP%] {\n  display: flex;\n  gap: 8px;\n}\n.m-k[_ngcontent-%COMP%] {\n  font-weight: 600;\n  color: var(--text-secondary);\n  min-width: 108px;\n  flex-shrink: 0;\n}\n.m-v[_ngcontent-%COMP%] {\n  font-weight: 500;\n  color: var(--text-primary);\n}\n.b-footer[_ngcontent-%COMP%] {\n  background: var(--bg-surface-alt);\n  padding: 12px 24px;\n  display: flex;\n  justify-content: center;\n  gap: 12px;\n  font-size: 12px;\n  color: var(--text-muted);\n  border-top: 1px solid var(--border-subtle);\n}\n.badge-actions[_ngcontent-%COMP%] {\n  display: flex;\n  justify-content: center;\n  gap: 16px;\n}"] });
 };
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(BadgeViewComponent, [{
@@ -50071,23 +50410,27 @@ var BadgeViewComponent = class _BadgeViewComponent {
               <h2 class="v-name">{{ pass.visitorName }}</h2>
               <div class="v-company">{{ pass.company || 'External Guest' }}</div>
 
-              <div class="aadhaar-badge" *ngIf="pass.aadhaarVerified">
+              <div class="aadhar-badge" *ngIf="pass.govtIdVerified">
                 <i class="ri-verified-badge-fill"></i>
-                <span>DigiLocker Aadhaar e-KYC Verified</span>
+                <span>Govt. ID Verified{{ pass.govtIdType ? ' (' + getGovtIdLabel(pass.govtIdType) + ': ' + pass.govtIdMasked + ')' : '' }}</span>
               </div>
 
               <div class="meta-rows">
                 <div class="meta-r">
                   <span class="m-k">Host:</span>
-                  <span class="m-v">{{ pass.hostName }} ({{ pass.hostDepartment }})</span>
+                  <span class="m-v">{{ pass.hostName }}<ng-container *ngIf="pass.hostDesignation"> ({{ pass.hostDesignation }})</ng-container></span>
+                </div>
+                <div class="meta-r">
+                  <span class="m-k">Host Location:</span>
+                  <span class="m-v">{{ pass.hostCabin || pass.hostDepartment || 'Main Reception' }}</span>
                 </div>
                 <div class="meta-r">
                   <span class="m-k">Purpose:</span>
                   <span class="m-v">{{ pass.purpose }}</span>
                 </div>
                 <div class="meta-r">
-                  <span class="m-k">Date:</span>
-                  <span class="m-v">{{ pass.visitDate }}</span>
+                  <span class="m-k">Visited Date:</span>
+                  <span class="m-v">{{ pass.visitDate | date:'dd MMM yyyy' }}<ng-container *ngIf="pass.createdAt"> &bull; {{ pass.createdAt | date:'hh:mm a' }}</ng-container></span>
                 </div>
               </div>
             </div>
@@ -50122,481 +50465,11 @@ var BadgeViewComponent = class _BadgeViewComponent {
         <a routerLink="/register" class="btn btn-primary mt-3">Register New Pass</a>
       </div>
     </div>
-  `, styles: ["/* angular:styles/component:css;ef8e7885bdf74011d0952d5b47fbf0e8eaf9ae91c589b3017e2ebdb0d9857c08;/home/kartikey/projects/Enterprise-visiter-management-system/frontend/src/app/components/badge-view/badge-view.component.ts */\n.badge-view-page {\n  padding: 40px 20px;\n  min-height: calc(100vh - 65px);\n  background-color: var(--bg-main);\n  display: flex;\n  justify-content: center;\n  align-items: center;\n}\n.badge-container {\n  max-width: 600px;\n  width: 100%;\n}\n.badge-card {\n  border: 2px solid var(--olive-700);\n  border-radius: var(--radius-xl);\n  overflow: hidden;\n  box-shadow: var(--shadow-xl);\n  background: #FFFFFF;\n  margin-bottom: 24px;\n}\n.b-header {\n  background:\n    linear-gradient(\n      135deg,\n      var(--olive-800),\n      var(--olive-900));\n  color: #FFFFFF;\n  padding: 16px 24px;\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  font-size: 13px;\n  font-weight: 700;\n  letter-spacing: 0.05em;\n}\n.b-brand {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n.b-body {\n  padding: 32px 24px;\n  display: flex;\n  gap: 28px;\n  align-items: center;\n}\n.b-qr-box {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  padding: 14px;\n  background: var(--bg-surface-alt);\n  border-radius: var(--radius-md);\n  border: 1px solid var(--border-strong);\n}\n.qr-img {\n  width: 160px;\n  height: 160px;\n  border-radius: 6px;\n}\n.pass-code {\n  font-family: monospace;\n  font-weight: 700;\n  font-size: 11px;\n  margin-top: 8px;\n  color: var(--olive-900);\n}\n.avatar-circle {\n  width: 48px;\n  height: 48px;\n  border-radius: 50%;\n  background: var(--olive-100);\n  color: var(--olive-700);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 24px;\n  margin-bottom: 8px;\n}\n.v-name {\n  font-size: 22px;\n  margin-bottom: 2px;\n}\n.v-company {\n  font-size: 13px;\n  color: var(--text-muted);\n  margin-bottom: 10px;\n}\n.aadhaar-badge {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  background: #E8F5E9;\n  color: #2E7D32;\n  padding: 3px 10px;\n  border-radius: var(--radius-full);\n  font-size: 11px;\n  font-weight: 600;\n  margin-bottom: 14px;\n}\n.meta-rows {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  font-size: 13px;\n}\n.meta-r {\n  display: flex;\n  gap: 8px;\n}\n.m-k {\n  font-weight: 600;\n  color: var(--text-secondary);\n  width: 70px;\n}\n.m-v {\n  font-weight: 500;\n  color: var(--text-primary);\n}\n.b-footer {\n  background: var(--bg-surface-alt);\n  padding: 12px 24px;\n  display: flex;\n  justify-content: center;\n  gap: 12px;\n  font-size: 12px;\n  color: var(--text-muted);\n  border-top: 1px solid var(--border-subtle);\n}\n.badge-actions {\n  display: flex;\n  justify-content: center;\n  gap: 16px;\n}\n"] }]
+  `, styles: ["/* angular:styles/component:css;6dbca94fb1b776fdf18f9592130009fb8bf5dbde0d88175f57e541ebd6b27ef5;/home/kartikey/projects/Enterprise-visiter-management-system/frontend/src/app/components/badge-view/badge-view.component.ts */\n.badge-view-page {\n  padding: 40px 20px;\n  min-height: calc(100vh - 65px);\n  background-color: var(--bg-main);\n  display: flex;\n  justify-content: center;\n  align-items: center;\n}\n.badge-container {\n  max-width: 600px;\n  width: 100%;\n}\n.badge-card {\n  border: 2px solid var(--olive-700);\n  border-radius: var(--radius-xl);\n  overflow: hidden;\n  box-shadow: var(--shadow-xl);\n  background: #FFFFFF;\n  margin-bottom: 24px;\n}\n.b-header {\n  background:\n    linear-gradient(\n      135deg,\n      var(--olive-800),\n      var(--olive-900));\n  color: #FFFFFF;\n  padding: 16px 24px;\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  font-size: 13px;\n  font-weight: 700;\n  letter-spacing: 0.05em;\n}\n.b-brand {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n.b-body {\n  padding: 32px 24px;\n  display: flex;\n  gap: 28px;\n  align-items: center;\n}\n.b-qr-box {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  padding: 14px;\n  background: var(--bg-surface-alt);\n  border-radius: var(--radius-md);\n  border: 1px solid var(--border-strong);\n}\n.qr-img {\n  width: 160px;\n  height: 160px;\n  border-radius: 6px;\n}\n.pass-code {\n  font-family: monospace;\n  font-weight: 700;\n  font-size: 11px;\n  margin-top: 8px;\n  color: var(--olive-900);\n}\n.avatar-circle {\n  width: 48px;\n  height: 48px;\n  border-radius: 50%;\n  background: var(--olive-100);\n  color: var(--olive-700);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 24px;\n  margin-bottom: 8px;\n}\n.v-name {\n  font-size: 22px;\n  margin-bottom: 2px;\n}\n.v-company {\n  font-size: 13px;\n  color: var(--text-muted);\n  margin-bottom: 10px;\n}\n.aadhar-badge {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  background: #E8F5E9;\n  color: #2E7D32;\n  padding: 3px 10px;\n  border-radius: var(--radius-full);\n  font-size: 11px;\n  font-weight: 600;\n  margin-bottom: 14px;\n}\n.meta-rows {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  font-size: 13px;\n}\n.meta-r {\n  display: flex;\n  gap: 8px;\n}\n.m-k {\n  font-weight: 600;\n  color: var(--text-secondary);\n  min-width: 108px;\n  flex-shrink: 0;\n}\n.m-v {\n  font-weight: 500;\n  color: var(--text-primary);\n}\n.b-footer {\n  background: var(--bg-surface-alt);\n  padding: 12px 24px;\n  display: flex;\n  justify-content: center;\n  gap: 12px;\n  font-size: 12px;\n  color: var(--text-muted);\n  border-top: 1px solid var(--border-subtle);\n}\n.badge-actions {\n  display: flex;\n  justify-content: center;\n  gap: 16px;\n}\n"] }]
   }], () => [{ type: ActivatedRoute }, { type: VisitorService }, { type: AuthService }], null);
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(BadgeViewComponent, { className: "BadgeViewComponent", filePath: "frontend/src/app/components/badge-view/badge-view.component.ts", lineNumber: 218 });
-})();
-
-// src/app/components/digilocker-platform/digilocker-platform.component.ts
-function DigiLockerPlatformComponent_div_24_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 32);
-    \u0275\u0275element(1, "i", 33);
-    \u0275\u0275elementStart(2, "span");
-    \u0275\u0275text(3);
-    \u0275\u0275elementEnd()();
-  }
-  if (rf & 2) {
-    const ctx_r0 = \u0275\u0275nextContext();
-    \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate(ctx_r0.errorMsg);
-  }
-}
-function DigiLockerPlatformComponent_i_60_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275element(0, "i", 34);
-  }
-}
-function DigiLockerPlatformComponent_i_61_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275element(0, "i", 35);
-  }
-}
-var DigiLockerPlatformComponent = class _DigiLockerPlatformComponent {
-  constructor(route, authService) {
-    this.route = route;
-    this.authService = authService;
-  }
-  route;
-  authService;
-  state = "";
-  sessionId = "";
-  clientId = "ENTERPRISE_VMS_PARTNER";
-  partnerKeyId = "****";
-  scope = "eaadhaar";
-  aadhaarInput = "";
-  securityPin = "";
-  loading = false;
-  errorMsg = "";
-  ngOnInit() {
-    this.route.queryParams.subscribe((params) => {
-      this.state = params["state"] || "";
-      this.sessionId = params["session_id"] || "";
-      this.clientId = params["client_id"] || "ENTERPRISE_VMS_PARTNER";
-      this.partnerKeyId = params["partner_key_id"] || "****";
-      this.scope = params["scope"] || "eaadhaar";
-      if (!this.state) {
-        this.errorMsg = "Missing OAuth 2.0 state parameter from requesting partner application.";
-      }
-    });
-  }
-  isInputValid() {
-    const digits = this.aadhaarInput.replace(/[^0-9]/g, "");
-    return digits.length >= 10 && this.securityPin.trim().length >= 4 && !!this.state;
-  }
-  authorizeConsent(consentGranted) {
-    if (!this.state)
-      return;
-    this.loading = true;
-    this.errorMsg = "";
-    const digits = this.aadhaarInput.replace(/[^0-9]/g, "");
-    const last4 = digits.length >= 4 ? digits.slice(-4) : "4321";
-    let visitorName = "";
-    try {
-      const pendingRaw = sessionStorage.getItem("vms_dl_pending");
-      if (pendingRaw) {
-        const pending = JSON.parse(pendingRaw);
-        visitorName = [pending.firstName, pending.lastName].filter(Boolean).join(" ").trim();
-      }
-    } catch {
-    }
-    this.authService.authorizeDigiLockerSandboxPlatform({
-      state: this.state,
-      sessionId: this.sessionId,
-      consentGranted,
-      aadhaarLast4: last4,
-      fullName: visitorName
-    }).subscribe({
-      next: (res) => {
-        this.loading = false;
-        if (res.data?.redirectUrl) {
-          window.location.href = res.data.redirectUrl;
-        }
-      },
-      error: (err) => {
-        this.loading = false;
-        this.errorMsg = err.error?.message || "DigiLocker authorization failed. Session may have expired.";
-      }
-    });
-  }
-  static \u0275fac = function DigiLockerPlatformComponent_Factory(__ngFactoryType__) {
-    return new (__ngFactoryType__ || _DigiLockerPlatformComponent)(\u0275\u0275directiveInject(ActivatedRoute), \u0275\u0275directiveInject(AuthService));
-  };
-  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _DigiLockerPlatformComponent, selectors: [["app-digilocker-platform"]], decls: 66, vars: 14, consts: [[1, "dl-gateway-shell"], [1, "dl-gateway-card"], [1, "dl-top-strip"], [1, "dl-brand"], [1, "dl-emblem"], [1, "ri-government-line"], [1, "dl-title"], [1, "dl-subtitle"], [1, "dl-env-badge"], [1, "dl-requester-bar"], [1, "req-info"], [1, "req-label"], [1, "req-info", "text-right"], ["class", "dl-error-banner", 4, "ngIf"], [1, "dl-body"], [1, "dl-desc"], [1, "dl-scope-box"], [1, "scope-header"], [1, "ri-shield-check-fill"], [1, "dl-form-grid"], [1, "form-group"], ["for", "dl-user-id"], ["id", "dl-user-id", "type", "text", "maxlength", "14", "placeholder", "Enter 12-digit Aadhaar or Mobile (e.g. 5432 9876 4321)", 1, "dl-input", 3, "ngModelChange", "ngModel", "disabled"], ["for", "dl-sec-pin"], ["id", "dl-sec-pin", "type", "password", "maxlength", "6", "placeholder", "Enter 6-digit Security PIN", 1, "dl-input", 3, "ngModelChange", "ngModel", "disabled"], [1, "dl-consent-note"], [1, "ri-lock-2-line"], [1, "dl-actions"], [1, "dl-btn-allow", 3, "click", "disabled"], ["class", "ri-loader-4-line ri-spin", 4, "ngIf"], ["class", "ri-checkbox-circle-fill", 4, "ngIf"], [1, "dl-btn-deny", 3, "click", "disabled"], [1, "dl-error-banner"], [1, "ri-error-warning-line"], [1, "ri-loader-4-line", "ri-spin"], [1, "ri-checkbox-circle-fill"]], template: function DigiLockerPlatformComponent_Template(rf, ctx) {
-    if (rf & 1) {
-      \u0275\u0275elementStart(0, "div", 0)(1, "div", 1)(2, "div", 2)(3, "div", 3)(4, "div", 4);
-      \u0275\u0275element(5, "i", 5);
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(6, "div")(7, "div", 6);
-      \u0275\u0275text(8, "DigiLocker \u2022 MeriPehchaan");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(9, "div", 7);
-      \u0275\u0275text(10, "Ministry of Electronics & IT, Government of India");
-      \u0275\u0275elementEnd()()();
-      \u0275\u0275elementStart(11, "span", 8);
-      \u0275\u0275text(12, "PARTNER SANDBOX OAUTH 2.0");
-      \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(13, "div", 9)(14, "div", 10)(15, "span", 11);
-      \u0275\u0275text(16, "Partner Application");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(17, "strong");
-      \u0275\u0275text(18);
-      \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(19, "div", 12)(20, "span", 11);
-      \u0275\u0275text(21, "Partner API Key");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(22, "code");
-      \u0275\u0275text(23);
-      \u0275\u0275elementEnd()()();
-      \u0275\u0275template(24, DigiLockerPlatformComponent_div_24_Template, 4, 1, "div", 13);
-      \u0275\u0275elementStart(25, "div", 14)(26, "h2");
-      \u0275\u0275text(27, "Sign in to DigiLocker & Grant e-KYC Consent");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(28, "p", 15);
-      \u0275\u0275text(29, " You are authenticating on the dedicated DigiLocker Partner Platform. Your Aadhaar credentials are processed strictly inside DigiLocker and never shared with the host website. ");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(30, "div", 16)(31, "div", 17);
-      \u0275\u0275element(32, "i", 18);
-      \u0275\u0275elementStart(33, "span");
-      \u0275\u0275text(34, "Requested Partner Consent Scope: ");
-      \u0275\u0275elementStart(35, "strong");
-      \u0275\u0275text(36);
-      \u0275\u0275elementEnd()()();
-      \u0275\u0275elementStart(37, "ul")(38, "li");
-      \u0275\u0275text(39, "Verified e-Aadhaar XML (Name, Date of Birth, Gender & Address)");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(40, "li");
-      \u0275\u0275text(41, "Masked Aadhaar Reference (Last 4 digits only)");
-      \u0275\u0275elementEnd()()();
-      \u0275\u0275elementStart(42, "div", 19)(43, "div", 20)(44, "label", 21);
-      \u0275\u0275text(45, "DigiLocker Aadhaar / Mobile Number");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(46, "input", 22);
-      \u0275\u0275twoWayListener("ngModelChange", function DigiLockerPlatformComponent_Template_input_ngModelChange_46_listener($event) {
-        \u0275\u0275twoWayBindingSet(ctx.aadhaarInput, $event) || (ctx.aadhaarInput = $event);
-        return $event;
-      });
-      \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(47, "div", 20)(48, "label", 23);
-      \u0275\u0275text(49, "6-Digit DigiLocker Security PIN");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(50, "input", 24);
-      \u0275\u0275twoWayListener("ngModelChange", function DigiLockerPlatformComponent_Template_input_ngModelChange_50_listener($event) {
-        \u0275\u0275twoWayBindingSet(ctx.securityPin, $event) || (ctx.securityPin = $event);
-        return $event;
-      });
-      \u0275\u0275elementEnd()()();
-      \u0275\u0275elementStart(51, "div", 25);
-      \u0275\u0275element(52, "i", 26);
-      \u0275\u0275elementStart(53, "span");
-      \u0275\u0275text(54, "Session ID: ");
-      \u0275\u0275elementStart(55, "strong");
-      \u0275\u0275text(56);
-      \u0275\u0275elementEnd();
-      \u0275\u0275text(57, " \u2022 Protected by OAuth 2.0 PKCE (S256)");
-      \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(58, "div", 27)(59, "button", 28);
-      \u0275\u0275listener("click", function DigiLockerPlatformComponent_Template_button_click_59_listener() {
-        return ctx.authorizeConsent(true);
-      });
-      \u0275\u0275template(60, DigiLockerPlatformComponent_i_60_Template, 1, 0, "i", 29)(61, DigiLockerPlatformComponent_i_61_Template, 1, 0, "i", 30);
-      \u0275\u0275elementStart(62, "span");
-      \u0275\u0275text(63);
-      \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(64, "button", 31);
-      \u0275\u0275listener("click", function DigiLockerPlatformComponent_Template_button_click_64_listener() {
-        return ctx.authorizeConsent(false);
-      });
-      \u0275\u0275text(65, " Deny & Return ");
-      \u0275\u0275elementEnd()()()()();
-    }
-    if (rf & 2) {
-      \u0275\u0275advance(18);
-      \u0275\u0275textInterpolate(ctx.clientId);
-      \u0275\u0275advance(5);
-      \u0275\u0275textInterpolate(ctx.partnerKeyId);
-      \u0275\u0275advance();
-      \u0275\u0275property("ngIf", ctx.errorMsg);
-      \u0275\u0275advance(12);
-      \u0275\u0275textInterpolate(ctx.scope);
-      \u0275\u0275advance(10);
-      \u0275\u0275twoWayProperty("ngModel", ctx.aadhaarInput);
-      \u0275\u0275property("disabled", ctx.loading);
-      \u0275\u0275advance(4);
-      \u0275\u0275twoWayProperty("ngModel", ctx.securityPin);
-      \u0275\u0275property("disabled", ctx.loading);
-      \u0275\u0275advance(6);
-      \u0275\u0275textInterpolate(ctx.sessionId);
-      \u0275\u0275advance(3);
-      \u0275\u0275property("disabled", ctx.loading || !ctx.isInputValid());
-      \u0275\u0275advance();
-      \u0275\u0275property("ngIf", ctx.loading);
-      \u0275\u0275advance();
-      \u0275\u0275property("ngIf", !ctx.loading);
-      \u0275\u0275advance(2);
-      \u0275\u0275textInterpolate(ctx.loading ? "Authorizing with UIDAI..." : "Allow & Complete Aadhaar KYC");
-      \u0275\u0275advance();
-      \u0275\u0275property("disabled", ctx.loading);
-    }
-  }, dependencies: [CommonModule, NgIf, FormsModule, DefaultValueAccessor, NgControlStatus, MaxLengthValidator, NgModel], styles: ["\n\n.dl-gateway-shell[_ngcontent-%COMP%] {\n  min-height: calc(100vh - 65px);\n  background:\n    linear-gradient(\n      160deg,\n      #eef4fb 0%,\n      #f8fafc 100%);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 32px 16px;\n}\n.dl-gateway-card[_ngcontent-%COMP%] {\n  width: 100%;\n  max-width: 560px;\n  background: #ffffff;\n  border: 1px solid #d5e2f0;\n  border-radius: 16px;\n  box-shadow: 0 20px 50px rgba(14, 58, 108, 0.12);\n  overflow: hidden;\n}\n.dl-top-strip[_ngcontent-%COMP%] {\n  background:\n    linear-gradient(\n      135deg,\n      #0c3d75 0%,\n      #145da0 100%);\n  color: #ffffff;\n  padding: 18px 24px;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  flex-wrap: wrap;\n}\n.dl-brand[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n}\n.dl-emblem[_ngcontent-%COMP%] {\n  width: 40px;\n  height: 40px;\n  border-radius: 10px;\n  background: rgba(255, 255, 255, 0.16);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 22px;\n}\n.dl-title[_ngcontent-%COMP%] {\n  font-weight: 800;\n  font-size: 16px;\n  letter-spacing: 0.01em;\n}\n.dl-subtitle[_ngcontent-%COMP%] {\n  font-size: 11.5px;\n  opacity: 0.86;\n}\n.dl-env-badge[_ngcontent-%COMP%] {\n  font-size: 10.5px;\n  font-weight: 700;\n  letter-spacing: 0.05em;\n  background: rgba(255, 255, 255, 0.18);\n  border: 1px solid rgba(255, 255, 255, 0.35);\n  padding: 4px 10px;\n  border-radius: 999px;\n}\n.dl-requester-bar[_ngcontent-%COMP%] {\n  background: #f4f8fc;\n  border-bottom: 1px solid #e2ecf5;\n  padding: 12px 24px;\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  font-size: 12.5px;\n  color: #243b53;\n}\n.req-info[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n.req-label[_ngcontent-%COMP%] {\n  font-size: 11px;\n  color: #627d98;\n  text-transform: uppercase;\n  font-weight: 600;\n}\n.dl-body[_ngcontent-%COMP%] {\n  padding: 26px 24px 28px;\n}\n.dl-body[_ngcontent-%COMP%]   h2[_ngcontent-%COMP%] {\n  font-size: 20px;\n  color: #102a43;\n  margin: 0 0 8px;\n}\n.dl-desc[_ngcontent-%COMP%] {\n  font-size: 13.5px;\n  color: #486581;\n  line-height: 1.5;\n  margin-bottom: 18px;\n}\n.dl-scope-box[_ngcontent-%COMP%] {\n  background: #f0f9f4;\n  border: 1px solid #bde5cb;\n  border-radius: 10px;\n  padding: 12px 16px;\n  margin-bottom: 20px;\n  color: #1b4332;\n  font-size: 13px;\n}\n.scope-header[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  margin-bottom: 6px;\n}\n.dl-scope-box[_ngcontent-%COMP%]   ul[_ngcontent-%COMP%] {\n  margin: 0;\n  padding-left: 22px;\n  font-size: 12.5px;\n  color: #2d6a4f;\n}\n.dl-form-grid[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n  margin-bottom: 16px;\n}\n.form-group[_ngcontent-%COMP%]   label[_ngcontent-%COMP%] {\n  display: block;\n  font-size: 12.5px;\n  font-weight: 600;\n  color: #243b53;\n  margin-bottom: 6px;\n}\n.dl-input[_ngcontent-%COMP%] {\n  width: 100%;\n  padding: 11px 14px;\n  border: 1px solid #bcccdc;\n  border-radius: 8px;\n  font-size: 14px;\n  box-sizing: border-box;\n}\n.dl-input[_ngcontent-%COMP%]:focus {\n  outline: none;\n  border-color: #145da0;\n  box-shadow: 0 0 0 3px rgba(20, 93, 160, 0.14);\n}\n.dl-consent-note[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 12px;\n  color: #627d98;\n  margin-bottom: 20px;\n}\n.dl-actions[_ngcontent-%COMP%] {\n  display: flex;\n  gap: 12px;\n}\n.dl-btn-allow[_ngcontent-%COMP%] {\n  flex: 1;\n  background: #145da0;\n  color: #ffffff;\n  border: none;\n  border-radius: 8px;\n  padding: 12px 18px;\n  font-size: 14px;\n  font-weight: 700;\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n}\n.dl-btn-allow[_ngcontent-%COMP%]:hover:not(:disabled) {\n  background: #0c4478;\n}\n.dl-btn-allow[_ngcontent-%COMP%]:disabled {\n  opacity: 0.6;\n  cursor: not-allowed;\n}\n.dl-btn-deny[_ngcontent-%COMP%] {\n  background: #f1f5f9;\n  color: #334155;\n  border: 1px solid #cbd5e1;\n  border-radius: 8px;\n  padding: 12px 16px;\n  font-size: 13.5px;\n  font-weight: 600;\n  cursor: pointer;\n}\n.dl-error-banner[_ngcontent-%COMP%] {\n  background: #fef2f2;\n  color: #b91c1c;\n  padding: 12px 24px;\n  font-size: 13px;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  border-bottom: 1px solid #fecaca;\n}\n.text-right[_ngcontent-%COMP%] {\n  text-align: right;\n}"] });
-};
-(() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(DigiLockerPlatformComponent, [{
-    type: Component,
-    args: [{ selector: "app-digilocker-platform", standalone: true, imports: [CommonModule, FormsModule], template: `
-    <div class="dl-gateway-shell">
-      <div class="dl-gateway-card">
-        <div class="dl-top-strip">
-          <div class="dl-brand">
-            <div class="dl-emblem"><i class="ri-government-line"></i></div>
-            <div>
-              <div class="dl-title">DigiLocker &bull; MeriPehchaan</div>
-              <div class="dl-subtitle">Ministry of Electronics &amp; IT, Government of India</div>
-            </div>
-          </div>
-          <span class="dl-env-badge">PARTNER SANDBOX OAUTH 2.0</span>
-        </div>
-
-        <div class="dl-requester-bar">
-          <div class="req-info">
-            <span class="req-label">Partner Application</span>
-            <strong>{{ clientId }}</strong>
-          </div>
-          <div class="req-info text-right">
-            <span class="req-label">Partner API Key</span>
-            <code>{{ partnerKeyId }}</code>
-          </div>
-        </div>
-
-        <div *ngIf="errorMsg" class="dl-error-banner">
-          <i class="ri-error-warning-line"></i>
-          <span>{{ errorMsg }}</span>
-        </div>
-
-        <div class="dl-body">
-          <h2>Sign in to DigiLocker &amp; Grant e-KYC Consent</h2>
-          <p class="dl-desc">
-            You are authenticating on the dedicated DigiLocker Partner Platform. Your Aadhaar credentials are processed
-            strictly inside DigiLocker and never shared with the host website.
-          </p>
-
-          <div class="dl-scope-box">
-            <div class="scope-header">
-              <i class="ri-shield-check-fill"></i>
-              <span>Requested Partner Consent Scope: <strong>{{ scope }}</strong></span>
-            </div>
-            <ul>
-              <li>Verified e-Aadhaar XML (Name, Date of Birth, Gender &amp; Address)</li>
-              <li>Masked Aadhaar Reference (Last 4 digits only)</li>
-            </ul>
-          </div>
-
-          <div class="dl-form-grid">
-            <div class="form-group">
-              <label for="dl-user-id">DigiLocker Aadhaar / Mobile Number</label>
-              <input
-                id="dl-user-id"
-                type="text"
-                [(ngModel)]="aadhaarInput"
-                maxlength="14"
-                placeholder="Enter 12-digit Aadhaar or Mobile (e.g. 5432 9876 4321)"
-                class="dl-input"
-                [disabled]="loading"
-              />
-            </div>
-
-            <div class="form-group">
-              <label for="dl-sec-pin">6-Digit DigiLocker Security PIN</label>
-              <input
-                id="dl-sec-pin"
-                type="password"
-                [(ngModel)]="securityPin"
-                maxlength="6"
-                placeholder="Enter 6-digit Security PIN"
-                class="dl-input"
-                [disabled]="loading"
-              />
-            </div>
-          </div>
-
-          <div class="dl-consent-note">
-            <i class="ri-lock-2-line"></i>
-            <span>Session ID: <strong>{{ sessionId }}</strong> &bull; Protected by OAuth 2.0 PKCE (S256)</span>
-          </div>
-
-          <div class="dl-actions">
-            <button
-              class="dl-btn-allow"
-              [disabled]="loading || !isInputValid()"
-              (click)="authorizeConsent(true)"
-            >
-              <i *ngIf="loading" class="ri-loader-4-line ri-spin"></i>
-              <i *ngIf="!loading" class="ri-checkbox-circle-fill"></i>
-              <span>{{ loading ? 'Authorizing with UIDAI...' : 'Allow & Complete Aadhaar KYC' }}</span>
-            </button>
-
-            <button
-              class="dl-btn-deny"
-              [disabled]="loading"
-              (click)="authorizeConsent(false)"
-            >
-              Deny &amp; Return
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  `, styles: ["/* angular:styles/component:css;2aff87a1066f52a53356917d5e86888d96bdc7957565c4f3341b369234c77fbd;/home/kartikey/projects/Enterprise-visiter-management-system/frontend/src/app/components/digilocker-platform/digilocker-platform.component.ts */\n.dl-gateway-shell {\n  min-height: calc(100vh - 65px);\n  background:\n    linear-gradient(\n      160deg,\n      #eef4fb 0%,\n      #f8fafc 100%);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 32px 16px;\n}\n.dl-gateway-card {\n  width: 100%;\n  max-width: 560px;\n  background: #ffffff;\n  border: 1px solid #d5e2f0;\n  border-radius: 16px;\n  box-shadow: 0 20px 50px rgba(14, 58, 108, 0.12);\n  overflow: hidden;\n}\n.dl-top-strip {\n  background:\n    linear-gradient(\n      135deg,\n      #0c3d75 0%,\n      #145da0 100%);\n  color: #ffffff;\n  padding: 18px 24px;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  flex-wrap: wrap;\n}\n.dl-brand {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n}\n.dl-emblem {\n  width: 40px;\n  height: 40px;\n  border-radius: 10px;\n  background: rgba(255, 255, 255, 0.16);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 22px;\n}\n.dl-title {\n  font-weight: 800;\n  font-size: 16px;\n  letter-spacing: 0.01em;\n}\n.dl-subtitle {\n  font-size: 11.5px;\n  opacity: 0.86;\n}\n.dl-env-badge {\n  font-size: 10.5px;\n  font-weight: 700;\n  letter-spacing: 0.05em;\n  background: rgba(255, 255, 255, 0.18);\n  border: 1px solid rgba(255, 255, 255, 0.35);\n  padding: 4px 10px;\n  border-radius: 999px;\n}\n.dl-requester-bar {\n  background: #f4f8fc;\n  border-bottom: 1px solid #e2ecf5;\n  padding: 12px 24px;\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  font-size: 12.5px;\n  color: #243b53;\n}\n.req-info {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n.req-label {\n  font-size: 11px;\n  color: #627d98;\n  text-transform: uppercase;\n  font-weight: 600;\n}\n.dl-body {\n  padding: 26px 24px 28px;\n}\n.dl-body h2 {\n  font-size: 20px;\n  color: #102a43;\n  margin: 0 0 8px;\n}\n.dl-desc {\n  font-size: 13.5px;\n  color: #486581;\n  line-height: 1.5;\n  margin-bottom: 18px;\n}\n.dl-scope-box {\n  background: #f0f9f4;\n  border: 1px solid #bde5cb;\n  border-radius: 10px;\n  padding: 12px 16px;\n  margin-bottom: 20px;\n  color: #1b4332;\n  font-size: 13px;\n}\n.scope-header {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  margin-bottom: 6px;\n}\n.dl-scope-box ul {\n  margin: 0;\n  padding-left: 22px;\n  font-size: 12.5px;\n  color: #2d6a4f;\n}\n.dl-form-grid {\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n  margin-bottom: 16px;\n}\n.form-group label {\n  display: block;\n  font-size: 12.5px;\n  font-weight: 600;\n  color: #243b53;\n  margin-bottom: 6px;\n}\n.dl-input {\n  width: 100%;\n  padding: 11px 14px;\n  border: 1px solid #bcccdc;\n  border-radius: 8px;\n  font-size: 14px;\n  box-sizing: border-box;\n}\n.dl-input:focus {\n  outline: none;\n  border-color: #145da0;\n  box-shadow: 0 0 0 3px rgba(20, 93, 160, 0.14);\n}\n.dl-consent-note {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 12px;\n  color: #627d98;\n  margin-bottom: 20px;\n}\n.dl-actions {\n  display: flex;\n  gap: 12px;\n}\n.dl-btn-allow {\n  flex: 1;\n  background: #145da0;\n  color: #ffffff;\n  border: none;\n  border-radius: 8px;\n  padding: 12px 18px;\n  font-size: 14px;\n  font-weight: 700;\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n}\n.dl-btn-allow:hover:not(:disabled) {\n  background: #0c4478;\n}\n.dl-btn-allow:disabled {\n  opacity: 0.6;\n  cursor: not-allowed;\n}\n.dl-btn-deny {\n  background: #f1f5f9;\n  color: #334155;\n  border: 1px solid #cbd5e1;\n  border-radius: 8px;\n  padding: 12px 16px;\n  font-size: 13.5px;\n  font-weight: 600;\n  cursor: pointer;\n}\n.dl-error-banner {\n  background: #fef2f2;\n  color: #b91c1c;\n  padding: 12px 24px;\n  font-size: 13px;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  border-bottom: 1px solid #fecaca;\n}\n.text-right {\n  text-align: right;\n}\n"] }]
-  }], () => [{ type: ActivatedRoute }, { type: AuthService }], null);
-})();
-(() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(DigiLockerPlatformComponent, { className: "DigiLockerPlatformComponent", filePath: "frontend/src/app/components/digilocker-platform/digilocker-platform.component.ts", lineNumber: 317 });
-})();
-
-// src/app/components/digilocker-callback/digilocker-callback.component.ts
-function DigiLockerCallbackComponent_div_2_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 4);
-    \u0275\u0275element(1, "i", 5);
-    \u0275\u0275elementStart(2, "h2");
-    \u0275\u0275text(3, "Completing DigiLocker e-KYC Verification...");
-    \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(4, "p");
-    \u0275\u0275text(5, "Validating OAuth 2.0 token & fetching verified Aadhaar credentials via DigiLocker Partner API.");
-    \u0275\u0275elementEnd()();
-  }
-}
-function DigiLockerCallbackComponent_div_3_Template(rf, ctx) {
-  if (rf & 1) {
-    const _r1 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 6);
-    \u0275\u0275element(1, "i", 7);
-    \u0275\u0275elementStart(2, "h2");
-    \u0275\u0275text(3, "DigiLocker Verification Incomplete");
-    \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(4, "p");
-    \u0275\u0275text(5);
-    \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(6, "button", 8);
-    \u0275\u0275listener("click", function DigiLockerCallbackComponent_div_3_Template_button_click_6_listener() {
-      \u0275\u0275restoreView(_r1);
-      const ctx_r1 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r1.returnToRegistration());
-    });
-    \u0275\u0275text(7, "Return to Registration");
-    \u0275\u0275elementEnd()();
-  }
-  if (rf & 2) {
-    const ctx_r1 = \u0275\u0275nextContext();
-    \u0275\u0275advance(5);
-    \u0275\u0275textInterpolate(ctx_r1.errorMsg);
-  }
-}
-var DigiLockerCallbackComponent = class _DigiLockerCallbackComponent {
-  constructor(route, router, authService) {
-    this.route = route;
-    this.router = router;
-    this.authService = authService;
-  }
-  route;
-  router;
-  authService;
-  errorMsg = "";
-  ngOnInit() {
-    this.route.queryParams.subscribe((params) => {
-      const code = params["code"];
-      const state = params["state"];
-      const error = params["error"];
-      const errorDescription = params["error_description"];
-      if (!state) {
-        this.errorMsg = "Invalid DigiLocker callback: missing OAuth state parameter.";
-        return;
-      }
-      if (error) {
-        this.authService.completeDigiLockerPartnerCallback({
-          state,
-          error,
-          errorDescription
-        }).subscribe({
-          next: () => this.redirectWithError(errorDescription || "DigiLocker verification cancelled."),
-          error: (err) => this.redirectWithError(err.error?.message || errorDescription || "DigiLocker verification cancelled.")
-        });
-        return;
-      }
-      if (!code) {
-        this.redirectWithError("DigiLocker callback did not return an authorization code.");
-        return;
-      }
-      this.authService.completeDigiLockerPartnerCallback({ state, code }).subscribe({
-        next: (res) => {
-          const passCode = res.data?.passCode || "";
-          this.router.navigate(["/register"], {
-            queryParams: { kyc: "verified", passCode },
-            replaceUrl: true
-          });
-        },
-        error: (err) => {
-          this.redirectWithError(err.error?.message || "Failed to complete DigiLocker Partner verification.");
-        }
-      });
-    });
-  }
-  redirectWithError(message) {
-    this.router.navigate(["/register"], {
-      queryParams: { kycError: message },
-      replaceUrl: true
-    });
-  }
-  returnToRegistration() {
-    this.router.navigate(["/register"], {
-      queryParams: { kycError: this.errorMsg || "DigiLocker verification interrupted." },
-      replaceUrl: true
-    });
-  }
-  static \u0275fac = function DigiLockerCallbackComponent_Factory(__ngFactoryType__) {
-    return new (__ngFactoryType__ || _DigiLockerCallbackComponent)(\u0275\u0275directiveInject(ActivatedRoute), \u0275\u0275directiveInject(Router), \u0275\u0275directiveInject(AuthService));
-  };
-  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _DigiLockerCallbackComponent, selectors: [["app-digilocker-callback"]], decls: 4, vars: 2, consts: [[1, "callback-page"], [1, "callback-card", "card-modern"], ["class", "spinner-box", 4, "ngIf"], ["class", "error-box", 4, "ngIf"], [1, "spinner-box"], [1, "ri-loader-4-line", "ri-spin", "dl-spin"], [1, "error-box"], [1, "ri-error-warning-line", "dl-err"], [1, "btn", "btn-primary", 3, "click"]], template: function DigiLockerCallbackComponent_Template(rf, ctx) {
-    if (rf & 1) {
-      \u0275\u0275elementStart(0, "div", 0)(1, "div", 1);
-      \u0275\u0275template(2, DigiLockerCallbackComponent_div_2_Template, 6, 0, "div", 2)(3, DigiLockerCallbackComponent_div_3_Template, 8, 1, "div", 3);
-      \u0275\u0275elementEnd()();
-    }
-    if (rf & 2) {
-      \u0275\u0275advance(2);
-      \u0275\u0275property("ngIf", !ctx.errorMsg);
-      \u0275\u0275advance();
-      \u0275\u0275property("ngIf", ctx.errorMsg);
-    }
-  }, dependencies: [CommonModule, NgIf], styles: ["\n\n.callback-page[_ngcontent-%COMP%] {\n  min-height: calc(100vh - 65px);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 24px;\n  background-color: var(--bg-main);\n}\n.callback-card[_ngcontent-%COMP%] {\n  max-width: 480px;\n  width: 100%;\n  padding: 40px 28px;\n  text-align: center;\n}\n.dl-spin[_ngcontent-%COMP%] {\n  font-size: 44px;\n  color: var(--olive-700);\n  display: inline-block;\n  margin-bottom: 16px;\n}\n.dl-err[_ngcontent-%COMP%] {\n  font-size: 44px;\n  color: var(--danger);\n  display: inline-block;\n  margin-bottom: 16px;\n}\nh2[_ngcontent-%COMP%] {\n  font-size: 20px;\n  margin-bottom: 10px;\n}\np[_ngcontent-%COMP%] {\n  color: var(--text-secondary);\n  font-size: 14px;\n  margin-bottom: 20px;\n}"] });
-};
-(() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(DigiLockerCallbackComponent, [{
-    type: Component,
-    args: [{ selector: "app-digilocker-callback", standalone: true, imports: [CommonModule], template: `
-    <div class="callback-page">
-      <div class="callback-card card-modern">
-        <div class="spinner-box" *ngIf="!errorMsg">
-          <i class="ri-loader-4-line ri-spin dl-spin"></i>
-          <h2>Completing DigiLocker e-KYC Verification...</h2>
-          <p>Validating OAuth 2.0 token &amp; fetching verified Aadhaar credentials via DigiLocker Partner API.</p>
-        </div>
-
-        <div class="error-box" *ngIf="errorMsg">
-          <i class="ri-error-warning-line dl-err"></i>
-          <h2>DigiLocker Verification Incomplete</h2>
-          <p>{{ errorMsg }}</p>
-          <button class="btn btn-primary" (click)="returnToRegistration()">Return to Registration</button>
-        </div>
-      </div>
-    </div>
-  `, styles: ["/* angular:styles/component:css;65d9483a7f22da23d5fcab8287f8bf02a152cf683475386a34774e5660d3eb7a;/home/kartikey/projects/Enterprise-visiter-management-system/frontend/src/app/components/digilocker-callback/digilocker-callback.component.ts */\n.callback-page {\n  min-height: calc(100vh - 65px);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 24px;\n  background-color: var(--bg-main);\n}\n.callback-card {\n  max-width: 480px;\n  width: 100%;\n  padding: 40px 28px;\n  text-align: center;\n}\n.dl-spin {\n  font-size: 44px;\n  color: var(--olive-700);\n  display: inline-block;\n  margin-bottom: 16px;\n}\n.dl-err {\n  font-size: 44px;\n  color: var(--danger);\n  display: inline-block;\n  margin-bottom: 16px;\n}\nh2 {\n  font-size: 20px;\n  margin-bottom: 10px;\n}\np {\n  color: var(--text-secondary);\n  font-size: 14px;\n  margin-bottom: 20px;\n}\n"] }]
-  }], () => [{ type: ActivatedRoute }, { type: Router }, { type: AuthService }], null);
-})();
-(() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(DigiLockerCallbackComponent, { className: "DigiLockerCallbackComponent", filePath: "frontend/src/app/components/digilocker-callback/digilocker-callback.component.ts", lineNumber: 66 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(BadgeViewComponent, { className: "BadgeViewComponent", filePath: "frontend/src/app/components/badge-view/badge-view.component.ts", lineNumber: 222 });
 })();
 
 // src/app/guards/admin.guard.ts
@@ -50613,9 +50486,7 @@ var adminGuard = () => {
 // src/app/app.routes.ts
 var routes = [
   { path: "", component: HomeComponent, title: "Enterprise Visitor Management System" },
-  { path: "register", component: RegisterComponent, title: "Visitor Registration & DigiLocker e-KYC" },
-  { path: "digilocker/platform", component: DigiLockerPlatformComponent, title: "DigiLocker \u2014 MeriPehchaan OAuth 2.0 e-KYC" },
-  { path: "digilocker/callback", component: DigiLockerCallbackComponent, title: "Completing DigiLocker Verification..." },
+  { path: "register", component: RegisterComponent, title: "Visitor Registration & Government ID Verification" },
   { path: "admin", component: AdminComponent, title: "Reception Desk & QR Scanner", canActivate: [adminGuard] },
   { path: "login", component: LoginComponent, title: "System Login" },
   { path: "badge/:passCode", component: BadgeViewComponent, title: "Digital Visitor Badge" },

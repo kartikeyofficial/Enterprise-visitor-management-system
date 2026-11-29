@@ -3,7 +3,9 @@ package com.enterprise.vms.controller;
 import com.enterprise.vms.dto.*;
 import com.enterprise.vms.model.AuditLog;
 import com.enterprise.vms.model.CheckInRecord;
+import com.enterprise.vms.model.HostProfile;
 import com.enterprise.vms.model.VisitorPass;
+import com.enterprise.vms.repository.HostProfileRepository;
 import com.enterprise.vms.repository.VisitorPassRepository;
 import com.enterprise.vms.service.AnalyticsService;
 import com.enterprise.vms.service.AuditLogService;
@@ -27,17 +29,20 @@ public class AdminController {
     private final AuditLogService auditLogService;
     private final VisitorPassRepository passRepository;
     private final HostManagementService hostManagementService;
+    private final HostProfileRepository hostProfileRepository;
 
     public AdminController(ScanService scanService,
                            AnalyticsService analyticsService,
                            AuditLogService auditLogService,
                            VisitorPassRepository passRepository,
-                           HostManagementService hostManagementService) {
+                           HostManagementService hostManagementService,
+                           HostProfileRepository hostProfileRepository) {
         this.scanService = scanService;
         this.analyticsService = analyticsService;
         this.auditLogService = auditLogService;
         this.passRepository = passRepository;
         this.hostManagementService = hostManagementService;
+        this.hostProfileRepository = hostProfileRepository;
     }
 
     @PostMapping("/scan")
@@ -58,7 +63,7 @@ public class AdminController {
     @GetMapping("/passes")
     public ResponseEntity<ApiResponse<List<VisitorPassDto>>> getAllPasses() {
         List<VisitorPassDto> passes = analyticsService.getAllPasses().stream()
-                .map(VisitorPassDto::fromEntity)
+                .map(this::toDtoWithHost)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(ApiResponse.ok("All visitor passes", passes));
     }
@@ -86,7 +91,14 @@ public class AdminController {
         }
         VisitorPass saved = passRepository.save(pass);
 
-        return ResponseEntity.ok(ApiResponse.ok("Pass status updated to " + request.getStatus(), VisitorPassDto.fromEntity(saved)));
+        return ResponseEntity.ok(ApiResponse.ok("Pass status updated to " + request.getStatus(), toDtoWithHost(saved)));
+    }
+
+    private VisitorPassDto toDtoWithHost(VisitorPass pass) {
+        HostProfile profile = pass.getHost() != null
+                ? hostProfileRepository.findByUserId(pass.getHost().getId()).orElse(null)
+                : null;
+        return VisitorPassDto.fromEntity(pass, profile);
     }
 
     // ==============================================================

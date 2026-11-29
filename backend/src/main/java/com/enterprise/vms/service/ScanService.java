@@ -3,16 +3,20 @@ package com.enterprise.vms.service;
 import com.enterprise.vms.dto.ScanQrRequest;
 import com.enterprise.vms.dto.ScanResultResponse;
 import com.enterprise.vms.model.CheckInRecord;
+import com.enterprise.vms.model.HostProfile;
 import com.enterprise.vms.model.PassStatus;
 import com.enterprise.vms.model.VisitorPass;
 import com.enterprise.vms.repository.CheckInRecordRepository;
+import com.enterprise.vms.repository.HostProfileRepository;
 import com.enterprise.vms.repository.VisitorPassRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Optional;
 
 @Service
@@ -22,15 +26,19 @@ public class ScanService {
     private final CheckInRecordRepository checkInRecordRepository;
     private final AuditLogService auditLogService;
     private final ObjectMapper objectMapper;
+    private final HostProfileRepository hostProfileRepository;
 
+    @Autowired
     public ScanService(VisitorPassRepository passRepository,
                        CheckInRecordRepository checkInRecordRepository,
                        AuditLogService auditLogService,
-                       ObjectMapper objectMapper) {
+                       ObjectMapper objectMapper,
+                       @Autowired(required = false) HostProfileRepository hostProfileRepository) {
         this.passRepository = passRepository;
         this.checkInRecordRepository = checkInRecordRepository;
         this.auditLogService = auditLogService;
         this.objectMapper = objectMapper;
+        this.hostProfileRepository = hostProfileRepository;
     }
 
     @Transactional
@@ -40,18 +48,37 @@ public class ScanService {
         VisitorPass pass = passRepository.findByPassCode(passCode)
                 .orElseThrow(() -> new IllegalArgumentException("No visitor pass found matching scanned code: " + passCode));
 
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Kolkata"));
         String scannedBy = (adminEmail != null && !adminEmail.isBlank()) ? adminEmail : "rajputkartikey10@gmail.com";
         String terminal = (request.getTerminalLocation() != null) ? request.getTerminalLocation() : "Main Reception Gate";
 
         ScanResultResponse response = new ScanResultResponse();
         response.setPassId(pass.getId());
         response.setPassCode(pass.getPassCode());
-        response.setVisitorName(pass.getVisitor() != null ? pass.getVisitor().getFullName() : "N/A");
-        response.setVisitorEmail(pass.getVisitor() != null ? pass.getVisitor().getEmail() : "N/A");
-        response.setVisitorPhone(pass.getVisitor() != null ? pass.getVisitor().getPhone() : "N/A");
-        response.setCompany(pass.getVisitor() != null ? pass.getVisitor().getCompany() : "N/A");
+        if (pass.getVisitor() != null) {
+            response.setVisitorId(pass.getVisitor().getId());
+            response.setVisitorName(pass.getVisitor().getFullName());
+            response.setVisitorEmail(pass.getVisitor().getEmail());
+            response.setVisitorPhone(pass.getVisitor().getPhone());
+            response.setCompany(pass.getVisitor().getCompany());
+            response.setGovtIdVerified(pass.getVisitor().isGovtIdVerified());
+            response.setGovtIdType(pass.getVisitor().getGovtIdType());
+            response.setGovtIdMasked(pass.getVisitor().getGovtIdMasked());
+        } else {
+            response.setVisitorName("N/A");
+            response.setVisitorEmail("N/A");
+            response.setVisitorPhone("N/A");
+            response.setCompany("N/A");
+        }
         response.setHostName(pass.getHost() != null ? pass.getHost().getFullName() : "N/A");
+        if (pass.getHost() != null && hostProfileRepository != null) {
+            HostProfile hostProfile = hostProfileRepository.findByUserId(pass.getHost().getId()).orElse(null);
+            if (hostProfile != null) {
+                response.setHostDepartment(hostProfile.getDepartment());
+                response.setHostDesignation(hostProfile.getDesignation());
+                response.setHostCabin(hostProfile.getCabinNumber());
+            }
+        }
         response.setPurpose(pass.getPurpose());
         response.setScannedByAdmin(scannedBy);
         response.setTerminalLocation(terminal);

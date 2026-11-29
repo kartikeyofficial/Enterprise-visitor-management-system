@@ -5,9 +5,7 @@ import { environment } from '../../environments/environment';
 import {
   ApiResponse,
   AuthResponse,
-  DigiLockerPartnerCallbackResponse,
-  DigiLockerPartnerSessionResponse,
-  DigiLockerPartnerStatus,
+  GovtIdType,
   VisitorPassDto
 } from '../models/models';
 
@@ -61,63 +59,28 @@ export class AuthService {
     purpose: string;
     hostId: number;
     visitDate?: string;
+  }): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/complete-profile`, data);
+  }
+
+  verifyGovtId(data: {
+    email: string;
+    idType: GovtIdType;
+    idNumber: string;
+    hostId: number;
+    purpose: string;
+    visitDate?: string;
   }): Observable<ApiResponse<VisitorPassDto>> {
-    return this.http.post<ApiResponse<VisitorPassDto>>(`${this.apiUrl}/complete-profile`, data);
-  }
-
-  getDigiLockerPartnerStatus(): Observable<ApiResponse<DigiLockerPartnerStatus>> {
-    return this.http.get<ApiResponse<DigiLockerPartnerStatus>>(`${this.apiUrl}/digilocker/partner/status`);
-  }
-
-  createDigiLockerPartnerSession(
-    email: string,
-    passCode?: string,
-    redirectUri?: string
-  ): Observable<ApiResponse<DigiLockerPartnerSessionResponse>> {
-    return this.http.post<ApiResponse<DigiLockerPartnerSessionResponse>>(`${this.apiUrl}/digilocker/partner/session`, {
-      email,
-      passCode,
-      redirectUri
-    });
-  }
-
-  authorizeDigiLockerSandboxPlatform(payload: {
-    state: string;
-    sessionId?: string;
-    consentGranted: boolean;
-    aadhaarLast4?: string;
-    fullName?: string;
-  }): Observable<ApiResponse<{ redirectUrl: string }>> {
-    return this.http.post<ApiResponse<{ redirectUrl: string }>>(
-      `${this.apiUrl}/digilocker/partner/platform/authorize`,
-      payload
-    );
-  }
-
-  completeDigiLockerPartnerCallback(payload: {
-    state: string;
-    code?: string;
-    error?: string;
-    errorDescription?: string;
-  }): Observable<ApiResponse<DigiLockerPartnerCallbackResponse>> {
-    return this.http.post<ApiResponse<DigiLockerPartnerCallbackResponse>>(
-      `${this.apiUrl}/digilocker/partner/callback`,
-      payload
-    ).pipe(
+    return this.http.post<ApiResponse<VisitorPassDto>>(`${this.apiUrl}/verify-govt-id`, data).pipe(
       tap(res => {
         if (res.success) {
-          this.markAadhaarVerifiedInSession();
+          const current = this.currentUserSignal();
+          if (current) {
+            this.setSession({ ...current, govtIdVerified: true });
+          }
         }
       })
     );
-  }
-
-  markAadhaarVerifiedInSession() {
-    const current = this.currentUserSignal();
-    if (current) {
-      const updated = { ...current, aadhaarVerified: true };
-      this.setSession(updated);
-    }
   }
 
   sendAdminLoginOtp(email: string): Observable<ApiResponse<{ email: string; message: string }>> {

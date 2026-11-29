@@ -192,12 +192,38 @@ declare var Html5Qrcode: any;
                     <span class="r-val font-bold">{{ scanResult.visitorName }}</span>
                   </div>
                   <div class="r-row">
+                    <span class="r-lbl">Visitor ID:</span>
+                    <span class="r-val">
+                      <ng-container *ngIf="scanResult.govtIdVerified && scanResult.govtIdMasked; else noGovtId">
+                        {{ getGovtIdLabel(scanResult.govtIdType) }} ({{ scanResult.govtIdMasked }})
+                      </ng-container>
+                      <ng-template #noGovtId>Not Verified</ng-template>
+                    </span>
+                  </div>
+                  <div class="r-row">
+                    <span class="r-lbl">Contact Details:</span>
+                    <span class="r-val">
+                      {{ scanResult.visitorPhone || 'N/A' }}
+                      <ng-container *ngIf="scanResult.visitorEmail"> &bull; {{ scanResult.visitorEmail }}</ng-container>
+                    </span>
+                  </div>
+                  <div class="r-row">
+                    <span class="r-lbl">Purpose of Meeting:</span>
+                    <span class="r-val">{{ scanResult.purpose || 'N/A' }}</span>
+                  </div>
+                  <div class="r-row">
                     <span class="r-lbl">Company:</span>
                     <span class="r-val">{{ scanResult.company }}</span>
                   </div>
                   <div class="r-row">
                     <span class="r-lbl">Host:</span>
-                    <span class="r-val">{{ scanResult.hostName }}</span>
+                    <span class="r-val">
+                      {{ scanResult.hostName }}<ng-container *ngIf="scanResult.hostDesignation"> ({{ scanResult.hostDesignation }})</ng-container>
+                    </span>
+                  </div>
+                  <div class="r-row" *ngIf="scanResult.hostCabin || scanResult.hostDepartment">
+                    <span class="r-lbl">Host Location:</span>
+                    <span class="r-val">{{ scanResult.hostCabin || scanResult.hostDepartment }}</span>
                   </div>
                   <div class="r-row">
                     <span class="r-lbl">Pass Code:</span>
@@ -345,10 +371,10 @@ declare var Html5Qrcode: any;
                   <td>{{ pass.purpose }}</td>
                   <td>{{ pass.visitDate }}</td>
                   <td>
-                    <span class="uidai-tag" *ngIf="pass.aadhaarVerified">
-                      <i class="ri-verified-badge-fill"></i> Aadhaar Verified
+                    <span class="uidai-tag" *ngIf="pass.govtIdVerified">
+                      <i class="ri-verified-badge-fill"></i> {{ pass.govtIdType || 'Govt. ID' }} Verified
                     </span>
-                    <span class="text-muted" *ngIf="!pass.aadhaarVerified">Pending KYC</span>
+                    <span class="text-muted" *ngIf="!pass.govtIdVerified">Pending ID Verification</span>
                   </td>
                   <td>
                     <span class="badge" [ngClass]="getStatusBadgeClass(pass.status)">
@@ -1391,5 +1417,11 @@ export class AdminComponent implements OnInit, OnDestroy {
 
   cancelHostModal() {
     this.showHostModal = false;
+  }
+
+  getGovtIdLabel(idType?: string): string {
+    if (idType === 'PAN') return 'PAN Card';
+    if (idType === 'VOTER_ID') return 'Voter ID';
+    return 'Aadhar Card';
   }
 }

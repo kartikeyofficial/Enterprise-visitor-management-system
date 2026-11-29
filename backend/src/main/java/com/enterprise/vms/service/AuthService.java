@@ -9,8 +9,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -26,6 +26,8 @@ public class AuthService {
     private final JwtTokenProvider tokenProvider;
     private final PasswordEncoder passwordEncoder;
     private final AuditLogService auditLogService;
+    private final GovtIdValidationService govtIdValidationService;
+    private final HostProfileRepository hostProfileRepository;
 
     private final SecureRandom secureRandom = new SecureRandom();
 
@@ -36,7 +38,9 @@ public class AuthService {
                        QrCodeService qrCodeService,
                        JwtTokenProvider tokenProvider,
                        PasswordEncoder passwordEncoder,
-                       AuditLogService auditLogService) {
+                       AuditLogService auditLogService,
+                       GovtIdValidationService govtIdValidationService,
+                       HostProfileRepository hostProfileRepository) {
         this.userRepository = userRepository;
         this.otpTokenRepository = otpTokenRepository;
         this.passRepository = passRepository;
@@ -45,6 +49,8 @@ public class AuthService {
         this.tokenProvider = tokenProvider;
         this.passwordEncoder = passwordEncoder;
         this.auditLogService = auditLogService;
+        this.govtIdValidationService = govtIdValidationService;
+        this.hostProfileRepository = hostProfileRepository;
     }
 
     @Transactional
@@ -107,11 +113,11 @@ public class AuthService {
 
         auditLogService.log("EMAIL_VERIFIED", cleanEmail, "Email verified successfully via OTP", null);
 
-        return new AuthResponse(token, user.getId(), user.getEmail(), user.getFullName(), user.getRole(), user.isEmailVerified(), user.isAadhaarVerified());
+        return new AuthResponse(token, user.getId(), user.getEmail(), user.getFullName(), user.getRole(), user.isEmailVerified(), user.isGovtIdVerified());
     }
 
     @Transactional
-    public VisitorPassDto completeProfileAndCreatePass(CompleteProfileRequest req) {
+    public Map<String, Object> saveVisitorProfile(CompleteProfileRequest req) {
         String cleanEmail = req.getEmail().trim().toLowerCase();
 
         User visitor = userRepository.findByEmail(cleanEmail)
@@ -121,6 +127,10 @@ public class AuthService {
             throw new IllegalStateException("Email must be verified via OTP before completing profile");
         }
 
+        // Verify selected host exists before allowing visitor to proceed to Government ID step
+        userRepository.findById(req.getHostId())
+                .orElseThrow(() -> new IllegalArgumentException("Selected host employee not found with ID: " + req.getHostId()));
+
         visitor.setFirstName(req.getFirstName().trim());
         visitor.setLastName(req.getLastName().trim());
         visitor.setPhone(req.getPhone().trim());
@@ -129,32 +139,67 @@ public class AuthService {
         }
         userRepository.save(visitor);
 
+        auditLogService.log("PROFILE_UPDATED", cleanEmail, "Visitor details saved prior to Government ID verification", null);
+
+        return Map.of(
+                "email", visitor.getEmail(),
+                "name", visitor.getFullName(),
+                "status", "PROFILE_SAVED"
+        );
+    }
+
+    @Transactional
+    public VisitorPassDto verifyGovernmentIdAndCreatePass(VerifyGovtIdRequest req) {
+        String cleanEmail = req.getEmail().trim().toLowerCase();
+
+        User visitor = userRepository.findByEmail(cleanEmail)
+                .orElseThrow(() -> new IllegalArgumentException("User not found: " + cleanEmail));
+
+        if (!visitor.isEmailVerified()) {
+            throw new IllegalStateException("Email verification must be completed before Government ID verification.");
+        }
+
+        // Strictly validate Government ID format (Aadhar / PAN / Voter ID); throws if invalid
+        GovtIdValidationService.ValidatedGovtId validated =
+                govtIdValidationService.validateAndMask(req.getIdType(), req.getIdNumber());
+
+        visitor.setGovtIdVerified(true);
+        visitor.setGovtIdType(validated.idType());
+        visitor.setGovtIdMasked(validated.maskedNumber());
+        userRepository.save(visitor);
+
         User host = userRepository.findById(req.getHostId())
                 .orElseThrow(() -> new IllegalArgumentException("Selected host employee not found with ID: " + req.getHostId()));
 
-        // Generate clean pass code
-        String passCode = "VMS-" + LocalDate.now().toString().replace("-", "") + "-" +
+        LocalDateTime istNow = LocalDateTime.now(ZoneId.of("Asia/Kolkata"));
+        String passCode = "VMS-" + istNow.toLocalDate().toString().replace("-", "") + "-" +
                 UUID.randomUUID().toString().substring(0, 6).toUpperCase();
 
         VisitorPass pass = new VisitorPass();
         pass.setPassCode(passCode);
         pass.setVisitor(visitor);
         pass.setHost(host);
-        pass.setPurpose(req.getPurpose());
-        pass.setVisitDate(req.getVisitDate() != null ? req.getVisitDate() : LocalDate.now());
-        pass.setStatus(PassStatus.APPROVED); // Auto-approved for visitor immediate pass flow or pending host approval
+        pass.setPurpose(req.getPurpose().trim());
+        pass.setVisitDate(req.getVisitDate() != null ? req.getVisitDate() : istNow.toLocalDate());
+        pass.setCreatedAt(istNow);
+        pass.setStatus(PassStatus.APPROVED);
 
-        // Generate Scannable QR Code containing JSON payload
-        String qrPayload = String.format("{\"passCode\":\"%s\",\"visitor\":\"%s\",\"host\":\"%s\",\"date\":\"%s\"}",
-                passCode, visitor.getFullName(), host.getFullName(), pass.getVisitDate());
+        String qrPayload = String.format(
+                "{\"passCode\":\"%s\",\"visitor\":\"%s\",\"host\":\"%s\",\"date\":\"%s\",\"idType\":\"%s\",\"idMasked\":\"%s\"}",
+                passCode, visitor.getFullName(), host.getFullName(), pass.getVisitDate(),
+                validated.idType(), validated.maskedNumber()
+        );
         String qrBase64 = qrCodeService.generateQrCodeBase64(qrPayload, 300, 300);
         pass.setQrCodeBase64(qrBase64);
 
         VisitorPass savedPass = passRepository.save(pass);
+        HostProfile hostProfile = hostProfileRepository.findByUserId(host.getId()).orElse(null);
 
+        auditLogService.log("GOVT_ID_VERIFIED", cleanEmail,
+                "Verified Government ID (" + validated.idType() + ": " + validated.maskedNumber() + ")", null);
         auditLogService.log("PASS_CREATED", cleanEmail, "Visitor pass generated with code: " + passCode, null);
 
-        return VisitorPassDto.fromEntity(savedPass);
+        return VisitorPassDto.fromEntity(savedPass, hostProfile);
     }
 
     @Transactional
@@ -200,7 +245,7 @@ public class AuthService {
         String token = tokenProvider.generateToken(admin.getEmail(), admin.getRole().name(), admin.getFullName());
         auditLogService.log("ADMIN_OTP_LOGIN", cleanEmail, "Admin logged in via email OTP", null);
 
-        return new AuthResponse(token, admin.getId(), admin.getEmail(), admin.getFullName(), admin.getRole(), admin.isEmailVerified(), admin.isAadhaarVerified());
+        return new AuthResponse(token, admin.getId(), admin.getEmail(), admin.getFullName(), admin.getRole(), admin.isEmailVerified(), admin.isGovtIdVerified());
     }
 
     public AuthResponse login(LoginRequest req) {
@@ -217,6 +262,6 @@ public class AuthService {
 
         auditLogService.log("USER_LOGIN", cleanEmail, "Successful login with role " + user.getRole().name(), null);
 
-        return new AuthResponse(token, user.getId(), user.getEmail(), user.getFullName(), user.getRole(), user.isEmailVerified(), user.isAadhaarVerified());
+        return new AuthResponse(token, user.getId(), user.getEmail(), user.getFullName(), user.getRole(), user.isEmailVerified(), user.isGovtIdVerified());
     }
 }

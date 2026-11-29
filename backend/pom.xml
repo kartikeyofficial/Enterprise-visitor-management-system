@@ -15,7 +15,7 @@
     <artifactId>visitor-management-system</artifactId>
     <version>1.0.0</version>
     <name>Enterprise Visitor Management System</name>
-    <description>Enterprise Visitor Management System with RBAC, OTP Mail Verification, DigiLocker KYC, and QR Code Check-in</description>
+    <description>Enterprise Visitor Management System with RBAC, OTP Mail Verification, Government ID Verification, and QR Code Check-in</description>
 
     <properties>
         <java.version>25</java.version>

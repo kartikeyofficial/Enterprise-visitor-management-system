@@ -10,11 +10,11 @@ public class AuthResponse {
     private String name;
     private Role role;
     private boolean emailVerified;
-    private boolean aadhaarVerified;
+    private boolean govtIdVerified;
 
     public AuthResponse() {}
 
-    public AuthResponse(String token, Long id, String email, String name, Role role, boolean emailVerified, boolean aadhaarVerified) {
+    public AuthResponse(String token, Long id, String email, String name, Role role, boolean emailVerified, boolean govtIdVerified) {
         this.token = token;
         this.type = "Bearer";
         this.id = id;
@@ -22,7 +22,7 @@ public class AuthResponse {
         this.name = name;
         this.role = role;
         this.emailVerified = emailVerified;
-        this.aadhaarVerified = aadhaarVerified;
+        this.govtIdVerified = govtIdVerified;
     }
 
     public String getToken() {
@@ -81,11 +81,11 @@ public class AuthResponse {
         this.emailVerified = emailVerified;
     }
 
-    public boolean isAadhaarVerified() {
-        return aadhaarVerified;
+    public boolean isGovtIdVerified() {
+        return govtIdVerified;
     }
 
-    public void setAadhaarVerified(boolean aadhaarVerified) {
-        this.aadhaarVerified = aadhaarVerified;
+    public void setGovtIdVerified(boolean govtIdVerified) {
+        this.govtIdVerified = govtIdVerified;
     }
 }

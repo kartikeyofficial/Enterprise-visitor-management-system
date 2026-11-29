@@ -19,7 +19,9 @@ export interface User {
   company?: string;
   role: Role;
   emailVerified: boolean;
-  aadhaarVerified: boolean;
+  govtIdVerified: boolean;
+  govtIdType?: 'AADHAR' | 'PAN' | 'VOTER_ID';
+  govtIdMasked?: string;
   createdAt?: string;
 }
 
@@ -31,7 +33,7 @@ export interface AuthResponse {
   name: string;
   role: Role;
   emailVerified: boolean;
-  aadhaarVerified: boolean;
+  govtIdVerified: boolean;
 }
 
 export interface HostDto {
@@ -69,7 +71,9 @@ export interface VisitorPassDto {
   visitorEmail: string;
   visitorPhone: string;
   company: string;
-  aadhaarVerified: boolean;
+  govtIdVerified: boolean;
+  govtIdType?: 'AADHAR' | 'PAN' | 'VOTER_ID';
+  govtIdMasked?: string;
   hostId: number;
   hostName: string;
   hostEmail: string;
@@ -101,12 +105,18 @@ export interface ScanResultResponse {
   actionType: 'CHECKED_IN' | 'CHECKED_OUT' | 'DENIED' | 'ALREADY_COMPLETED';
   passId?: number;
   passCode: string;
+  visitorId?: number;
   visitorName: string;
   visitorEmail: string;
   visitorPhone: string;
   company: string;
+  govtIdVerified?: boolean;
+  govtIdType?: 'AADHAR' | 'PAN' | 'VOTER_ID' | string;
+  govtIdMasked?: string;
   hostName: string;
   hostDepartment: string;
+  hostDesignation?: string;
+  hostCabin?: string;
   purpose: string;
   scanDateTime: string;
   scannedByAdmin: string;
@@ -130,38 +140,4 @@ export interface AuditLog {
   timestamp: string;
 }
 
-export interface DigiLockerInitResponse {
-  txnId: string;
-  maskedAadhaar: string;
-  maskedPhone?: string;
-  status: string;
-  message: string;
-  demoOtp?: string;
-}
-
-export interface DigiLockerPartnerStatus {
-  partnerMode: 'sandbox' | 'live';
-  clientId: string;
-  apiKeyConfigured: boolean;
-  maskedApiKey: string;
-  scope: string;
-}
-
-export interface DigiLockerPartnerSessionResponse {
-  sessionId: string;
-  state: string;
-  authorizationUrl: string;
-  partnerMode: 'sandbox' | 'live';
-  clientId: string;
-  maskedApiKey: string;
-  scope: string;
-  redirectUri: string;
-}
-
-export interface DigiLockerPartnerCallbackResponse {
-  status: string;
-  email: string;
-  passCode?: string;
-  pass?: VisitorPassDto;
-  verification?: any;
-}
+export type GovtIdType = 'AADHAR' | 'PAN' | 'VOTER_ID';

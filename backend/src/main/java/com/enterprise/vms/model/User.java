@@ -39,7 +39,13 @@ public class User {
     private boolean emailVerified = false;
 
     @Column(name = "aadhaar_verified", nullable = false)
-    private boolean aadhaarVerified = false;
+    private boolean govtIdVerified = false;
+
+    @Column(name = "govt_id_type", length = 20)
+    private String govtIdType;
+
+    @Column(name = "govt_id_masked", length = 30)
+    private String govtIdMasked;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt = LocalDateTime.now();
@@ -139,12 +145,28 @@ public class User {
         this.emailVerified = emailVerified;
     }
 
-    public boolean isAadhaarVerified() {
-        return aadhaarVerified;
+    public boolean isGovtIdVerified() {
+        return govtIdVerified;
     }
 
-    public void setAadhaarVerified(boolean aadhaarVerified) {
-        this.aadhaarVerified = aadhaarVerified;
+    public void setGovtIdVerified(boolean govtIdVerified) {
+        this.govtIdVerified = govtIdVerified;
+    }
+
+    public String getGovtIdType() {
+        return govtIdType;
+    }
+
+    public void setGovtIdType(String govtIdType) {
+        this.govtIdType = govtIdType;
+    }
+
+    public String getGovtIdMasked() {
+        return govtIdMasked;
+    }
+
+    public void setGovtIdMasked(String govtIdMasked) {
+        this.govtIdMasked = govtIdMasked;
     }
 
     public LocalDateTime getCreatedAt() {
