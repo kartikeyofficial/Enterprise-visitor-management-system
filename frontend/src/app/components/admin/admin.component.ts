@@ -6,8 +6,7 @@ import { AdminService } from '../../services/admin.service';
 import { AuthService } from '../../services/auth.service';
 import { AuditLog, CheckInRecord, DashboardStats, HostDto, HostRequest, ScanResultResponse, VisitorPassDto } from '../../models/models';
 import confetti from 'canvas-confetti';
-
-declare var Html5Qrcode: any;
+import { Html5Qrcode } from 'html5-qrcode';
 
 @Component({
   selector: 'app-admin',
@@ -114,7 +113,7 @@ declare var Html5Qrcode: any;
             <div class="card-modern scanner-box">
               <div class="scanner-header">
                 <h3><i class="ri-camera-lens-line"></i> Optical QR Scanner</h3>
-                <span class="scanner-status pulse-active">READY TO SCAN</span>
+                <span class="scanner-status pulse-active">{{ cameraActive ? 'CAMERA ACTIVE' : (cameraStarting ? 'REQUESTING ACCESS...' : 'READY TO SCAN') }}</span>
               </div>
 
               <!-- Interactive Camera / Video scanner viewport -->
@@ -124,14 +123,21 @@ declare var Html5Qrcode: any;
                   <div class="laser-scanner"></div>
                   <div class="viewfinder-center">
                     <i class="ri-qr-code-line"></i>
-                    <span>Position Visitor Badge QR Code</span>
+                    <span>{{ cameraStarting ? 'Waiting for Camera Permission...' : 'Position Visitor Badge QR Code' }}</span>
                   </div>
                 </div>
               </div>
 
+              <div *ngIf="cameraError" class="camera-error-alert">
+                <i class="ri-error-warning-line"></i>
+                <span>{{ cameraError }}</span>
+              </div>
+
               <div class="scanner-controls">
-                <button *ngIf="!cameraActive" class="btn btn-secondary btn-block" (click)="startCameraScan()">
-                  <i class="ri-camera-switch-line"></i> Turn On Web Camera Scanner
+                <button *ngIf="!cameraActive" class="btn btn-secondary btn-block" [disabled]="cameraStarting" (click)="startCameraScan()">
+                  <i *ngIf="cameraStarting" class="ri-loader-4-line ri-spin"></i>
+                  <i *ngIf="!cameraStarting" class="ri-camera-switch-line"></i>
+                  <span>{{ cameraStarting ? 'Requesting Camera Access...' : 'Turn On Web Camera Scanner' }}</span>
                 </button>
                 <button *ngIf="cameraActive" class="btn btn-danger btn-block" (click)="stopCameraScan()">
                   <i class="ri-stop-circle-line"></i> Stop Camera Scanner
@@ -761,7 +767,7 @@ declare var Html5Qrcode: any;
     }
     .viewfinder-container {
       position: relative;
-      height: 280px;
+      min-height: 280px;
       background: #1A2118;
       border-radius: var(--radius-md);
       overflow: hidden;
@@ -772,7 +778,28 @@ declare var Html5Qrcode: any;
     }
     .html5-qr-reader {
       width: 100%;
-      height: 100%;
+      min-height: 280px;
+    }
+    ::ng-deep #qr-reader video {
+      width: 100% !important;
+      max-height: 360px;
+      object-fit: cover;
+      border-radius: var(--radius-md);
+      display: block;
+    }
+    .camera-error-alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: #FFEBEE;
+      color: #C62828;
+      border: 1px solid #FFCDD2;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      margin-bottom: 12px;
+      line-height: 1.4;
     }
     .viewfinder-overlay {
       position: absolute;
@@ -1093,7 +1120,9 @@ export class AdminComponent implements OnInit, OnDestroy {
   isScanning = false;
   scanResult: ScanResultResponse | null = null;
   cameraActive = false;
-  html5QrScanner: any = null;
+  cameraStarting = false;
+  cameraError = '';
+  html5QrScanner: Html5Qrcode | null = null;
 
   checkInHistory: CheckInRecord[] = [];
   allPasses: VisitorPassDto[] = [];
@@ -1228,40 +1257,82 @@ export class AdminComponent implements OnInit, OnDestroy {
     });
   }
 
-  startCameraScan() {
-    this.cameraActive = true;
-    setTimeout(() => {
-      try {
-        if (typeof Html5Qrcode !== 'undefined') {
-          this.html5QrScanner = new Html5Qrcode('qr-reader');
-          this.html5QrScanner.start(
-            { facingMode: 'environment' },
-            { fps: 10, qrbox: { width: 250, height: 250 } },
-            (decodedText: string) => {
-              this.stopCameraScan();
-              this.processScan(decodedText);
-            },
-            () => {}
-          ).catch((e: any) => {
-            console.warn('Camera start error:', e);
-            this.cameraActive = false;
-          });
-        }
-      } catch (e) {
-        console.warn('QR library error:', e);
+  async startCameraScan() {
+    this.cameraError = '';
+
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      this.cameraError = 'Camera access requires a secure context (HTTPS or localhost). Open via HTTPS or use manual pass code / QR image upload.';
+      return;
+    }
+
+    this.cameraStarting = true;
+
+    try {
+      // Request permission and enumerate cameras via Html5Qrcode (triggers browser camera permission prompt)
+      const cameras = await Html5Qrcode.getCameras();
+      if (!cameras || cameras.length === 0) {
+        this.cameraStarting = false;
+        this.cameraError = 'No camera device found on this system. Connect a webcam or upload a QR image below.';
+        return;
       }
-    }, 100);
+
+      if (this.html5QrScanner) {
+        try {
+          if (this.html5QrScanner.isScanning) {
+            await this.html5QrScanner.stop();
+          }
+          this.html5QrScanner.clear();
+        } catch {}
+      }
+
+      const rearCamera = cameras.find(c => /back|rear|environment/i.test(c.label));
+      const selectedCameraId = rearCamera ? rearCamera.id : cameras[0].id;
+
+      this.html5QrScanner = new Html5Qrcode('qr-reader');
+      await this.html5QrScanner.start(
+        selectedCameraId,
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        (decodedText: string) => {
+          this.stopCameraScan();
+          this.processScan(decodedText);
+        },
+        () => {}
+      );
+
+      this.cameraActive = true;
+      this.cameraStarting = false;
+    } catch (err: any) {
+      this.cameraActive = false;
+      this.cameraStarting = false;
+      const msg = err?.message || err?.name || String(err || '');
+      if (/NotAllowed|Permission/i.test(msg)) {
+        this.cameraError = 'Camera permission denied. Click the camera/lock icon in your browser address bar, allow Camera access, and click Turn On again.';
+      } else if (/NotFound|DevicesNotFound/i.test(msg)) {
+        this.cameraError = 'No camera device detected. Connect a webcam or upload a QR image below.';
+      } else if (/NotReadable|TrackStartError/i.test(msg)) {
+        this.cameraError = 'Camera is currently in use by another application or browser tab.';
+      } else {
+        this.cameraError = 'Unable to start camera scanner: ' + (msg || 'Please verify browser camera permissions.');
+      }
+    }
   }
 
   stopCameraScan() {
+    this.cameraStarting = false;
     if (this.html5QrScanner) {
+      const scanner = this.html5QrScanner;
       try {
-        this.html5QrScanner.stop().then(() => {
-          this.html5QrScanner.clear();
+        if (scanner.isScanning) {
+          scanner.stop().then(() => {
+            try { scanner.clear(); } catch {}
+            this.cameraActive = false;
+          }).catch(() => {
+            this.cameraActive = false;
+          });
+        } else {
+          try { scanner.clear(); } catch {}
           this.cameraActive = false;
-        }).catch(() => {
-          this.cameraActive = false;
-        });
+        }
       } catch {
         this.cameraActive = false;
       }
@@ -1270,19 +1341,27 @@ export class AdminComponent implements OnInit, OnDestroy {
     }
   }
 
-  onFileSelected(event: any) {
-    const file = event.target.files[0];
+  async onFileSelected(event: any) {
+    const inputEl = event.target as HTMLInputElement;
+    const file = inputEl?.files?.[0];
     if (!file) return;
 
-    if (typeof Html5Qrcode !== 'undefined') {
-      const html5QrCode = new Html5Qrcode('qr-reader');
-      html5QrCode.scanFile(file, true)
-        .then((decodedText: string) => {
-          this.processScan(decodedText);
-        })
-        .catch((err: any) => {
-          alert('Could not decode QR code from uploaded image. Try manual pass code.');
-        });
+    this.cameraError = '';
+    if (this.cameraActive) {
+      this.stopCameraScan();
+    }
+
+    try {
+      const fileScanner = new Html5Qrcode('qr-reader');
+      const decodedText = await fileScanner.scanFile(file, false);
+      try { fileScanner.clear(); } catch {}
+      this.processScan(decodedText);
+    } catch (err: any) {
+      this.cameraError = 'Could not decode QR code from uploaded image. Ensure the QR image is clear or enter the pass code manually.';
+    } finally {
+      if (inputEl) {
+        inputEl.value = '';
+      }
     }
   }
 
