@@ -66,13 +66,6 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- H2 Database for fallback/embedded testing if MySQL is offline -->
-        <dependency>
-            <groupId>com.h2database</groupId>
-            <artifactId>h2</artifactId>
-            <scope>runtime</scope>
-        </dependency>
-
         <!-- JJWT for JWT Authentication -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>

@@ -12,6 +12,7 @@ import com.enterprise.vms.service.AuditLogService;
 import com.enterprise.vms.service.HostManagementService;
 import com.enterprise.vms.service.ScanService;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -31,6 +32,9 @@ public class AdminController {
     private final HostManagementService hostManagementService;
     private final HostProfileRepository hostProfileRepository;
 
+    @Value("${app.admin.email}")
+    private String configuredAdminEmail;
+
     public AdminController(ScanService scanService,
                            AnalyticsService analyticsService,
                            AuditLogService auditLogService,
@@ -47,10 +51,7 @@ public class AdminController {
 
     @PostMapping("/scan")
     public ResponseEntity<ApiResponse<ScanResultResponse>> scanVisitorQr(@Valid @RequestBody ScanQrRequest request) {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String adminEmail = (auth != null) ? auth.getName() : "rajputkartikey10@gmail.com";
-
-        ScanResultResponse result = scanService.processQrScan(request, adminEmail);
+        ScanResultResponse result = scanService.processQrScan(request, getCurrentAdminEmail());
         return ResponseEntity.ok(ApiResponse.ok(result.getMessage(), result));
     }
 
@@ -119,28 +120,27 @@ public class AdminController {
 
     @PostMapping("/hosts")
     public ResponseEntity<ApiResponse<HostDto>> createHost(@Valid @RequestBody HostRequest request) {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String adminEmail = (auth != null) ? auth.getName() : "rajputkartikey10@gmail.com";
-
-        HostDto created = hostManagementService.createHost(request, adminEmail);
+        HostDto created = hostManagementService.createHost(request, getCurrentAdminEmail());
         return ResponseEntity.ok(ApiResponse.ok("Enterprise host created successfully", created));
     }
 
     @PutMapping("/hosts/{id}")
     public ResponseEntity<ApiResponse<HostDto>> updateHost(@PathVariable Long id, @Valid @RequestBody HostRequest request) {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String adminEmail = (auth != null) ? auth.getName() : "rajputkartikey10@gmail.com";
-
-        HostDto updated = hostManagementService.updateHost(id, request, adminEmail);
+        HostDto updated = hostManagementService.updateHost(id, request, getCurrentAdminEmail());
         return ResponseEntity.ok(ApiResponse.ok("Enterprise host updated successfully", updated));
     }
 
     @DeleteMapping("/hosts/{id}")
     public ResponseEntity<ApiResponse<String>> deleteHost(@PathVariable Long id) {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String adminEmail = (auth != null) ? auth.getName() : "rajputkartikey10@gmail.com";
-
-        hostManagementService.deleteHost(id, adminEmail);
+        hostManagementService.deleteHost(id, getCurrentAdminEmail());
         return ResponseEntity.ok(ApiResponse.ok("Enterprise host deleted successfully", "Host ID " + id + " deleted"));
+    }
+
+    private String getCurrentAdminEmail() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated() && !"anonymousUser".equals(auth.getPrincipal())) {
+            return auth.getName();
+        }
+        return configuredAdminEmail;
     }
 }

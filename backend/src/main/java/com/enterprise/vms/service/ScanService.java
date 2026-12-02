@@ -12,6 +12,7 @@ import com.enterprise.vms.repository.VisitorPassRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +28,9 @@ public class ScanService {
     private final AuditLogService auditLogService;
     private final ObjectMapper objectMapper;
     private final HostProfileRepository hostProfileRepository;
+
+    @Value("${app.admin.email:}")
+    private String configuredAdminEmail;
 
     @Autowired
     public ScanService(VisitorPassRepository passRepository,
@@ -49,7 +53,7 @@ public class ScanService {
                 .orElseThrow(() -> new IllegalArgumentException("No visitor pass found matching scanned code: " + passCode));
 
         LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Kolkata"));
-        String scannedBy = (adminEmail != null && !adminEmail.isBlank()) ? adminEmail : "rajputkartikey10@gmail.com";
+        String scannedBy = (adminEmail != null && !adminEmail.isBlank()) ? adminEmail : configuredAdminEmail;
         String terminal = (request.getTerminalLocation() != null) ? request.getTerminalLocation() : "Main Reception Gate";
 
         ScanResultResponse response = new ScanResultResponse();
