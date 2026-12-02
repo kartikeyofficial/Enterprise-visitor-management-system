@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
   // apiUrl: 'https://visitor-management-backend-latest.onrender.com/api'
-  apiUrl: 'https://visitor-management-backend-25ys.onrender.com/api'
+  apiUrl: 'https://visitor-management-backend-22yu.onrender.com/api'
 };
