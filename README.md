@@ -1,6 +1,6 @@
 # AegisPass - Enterprise Visitor Management System
 
-An enterprise-grade, secure **Full-Stack Visitor Management System (VMS)** architected with **Java Spring Boot 3 & Maven**, **Angular 19**, and **MySQL**, adhering to a warm **Offwhite & Olive Green Aesthetic** (`#F7F7F2` & `#3A4B31`).
+An enterprise-grade, secure **Full-Stack Visitor Management System (VMS)** architected with **Java Spring Boot 3 & Maven**, **Angular 19**, and **MySQL**, 
 
 ---
 
